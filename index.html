@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="nl-BE">
+<head>
+<meta charset="utf-8">
+<title>Berichten Strijkpunt Lynn</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icoon.png"><meta name="theme-color" content="#efd3cd">
+<style>
+@font-face{font-family:'Young Serif';src:url(fonts/ys.woff2)}@font-face{font-family:Figtree;font-weight:400;src:url(fonts/f400.woff2)}@font-face{font-family:Figtree;font-weight:600;src:url(fonts/f600.woff2)}@font-face{font-family:Figtree;font-weight:700;src:url(fonts/f700.woff2)}
+:root{--rose:#efd3cd;--linen:#fffaf6;--ink:#46293a;--soft:#6f5162;--plum:#8a3f5c;--line:#dcbfba}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:light;background:var(--linen);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+h1{font-size:32px}h2{font-size:24px}p{margin:0}
+button,.btn,input,textarea,select{font:inherit;color:inherit}
+button,.btn{min-height:46px;border:1.5px solid var(--plum);border-radius:12px;background:transparent;padding:10px 16px;font-weight:700;color:var(--plum);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.main{background:var(--plum);color:#fff}
+input,textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:11px 13px;min-height:46px}
+textarea{min-height:250px;resize:vertical;display:block}
+label{font-weight:700;display:block;margin-bottom:6px}
+:focus-visible{outline:3px solid #4f7f9d;outline-offset:2px}
+.wrap{max-width:1160px;margin:auto;padding:0 max(16px,4vw)}
+.note{color:var(--soft);font-size:15px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--rose);padding:22px 0 26px}
+.top p{margin-top:4px}
+#strip{display:flex;align-items:flex-start;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding:18px 3px 6px}
+#strip button{flex:0 0 132px;scroll-snap-align:start;display:block;padding:0;border:0;border-radius:12px;color:var(--ink);text-align:left;font-size:14px;line-height:1.25;font-weight:600}
+#strip canvas{width:132px;height:132px;border-radius:12px;display:block;margin-bottom:7px;border:3px solid transparent}
+#strip [aria-pressed=true] canvas{border-color:var(--plum)}
+#strip small{display:block;font-size:13px;font-weight:400;color:var(--soft)}
+#strip .now small{color:var(--plum);font-weight:700}
+</style>
+<header class="top"><div class="wrap">
+<h1>Strijkpunt Lynn</h1>
+<p>Kies een bericht, pas het aan als je wil en zet het op Facebook.</p>
+<div id="stripbox"><div class="row" id="filters" role="group" aria-label="Soort bericht" style="margin-top:14px"></div>
+<div id="strip" aria-label="Voorgestelde berichten"></div></div>
+</div></header>
+<style>
+.cols{display:grid;gap:30px;padding-block:24px 48px}
+#pic{width:100%;display:block;border-radius:16px;background:var(--rose)}
+.look{display:grid;gap:16px;margin-top:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.tone{width:46px;padding:0;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px var(--line)}
+.tone[aria-pressed=true]{box-shadow:0 0 0 3px var(--plum)}
+.row [aria-pressed=true]:not(.tone){background:var(--plum);color:#fff}
+.fotos{display:flex;gap:10px;overflow-x:auto;padding:8px 4px}.fotos button{flex:none;padding:0;border:3px solid transparent;border-radius:12px;overflow:hidden;width:108px;height:78px}.fotos img{width:100%;height:100%;object-fit:cover;display:block}.fotos [aria-pressed=true]{border-color:var(--plum)}
+summary{min-height:44px;padding:9px 0;color:var(--plum);font-weight:700;cursor:pointer}
+.right,.stack{display:grid;gap:34px;align-content:start}
+.sec{display:grid;gap:14px;align-content:start}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.box{display:grid;gap:12px;background:var(--rose);padding:16px;border-radius:16px}
+#say{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;width:max-content;max-width:calc(100vw - 32px);z-index:5}
+.list{list-style:none;margin:0;padding:0;display:grid}
+.list li{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:12px 0;border-top:1.5px solid var(--line)}
+.list b{display:block;overflow-wrap:anywhere;line-height:1.3}
+.list small{font-size:14px;color:var(--soft)}
+.list .warn{color:#a3271f;font-weight:700}
+.del{border-color:transparent;padding:10px}
+.list .full{grid-column:1/-1}
+.list input{padding:8px 10px}
+.bar{display:grid;gap:4px;padding:8px 0}.bar i{display:block;height:12px;border-radius:6px;background:var(--plum);min-width:4px}
+nav{position:fixed;inset:auto 0 0;background:#fff;border-top:1.5px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);z-index:4;padding-bottom:6px}
+nav button{border:0;border-radius:0;min-height:60px;color:var(--soft)}
+nav [aria-pressed=true]{color:var(--plum);box-shadow:inset 0 4px var(--plum)}
+body{padding-bottom:72px}
+@media(min-width:860px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px}}
+</style>
+<div id="today" class="wrap" hidden style="padding-top:20px"><button class="main" id="todaybtn" style="width:100%"></button></div>
+<main class="wrap cols" id="v-posts">
+<div>
+<div class="row" role="group" aria-label="Formaat" style="margin-bottom:12px"><button id="fsq">Bericht</button><button id="fst">Verhaal of status</button></div>
+<img id="pic" alt="">
+<div class="look">
+<div><label for="head">Titel op het beeld</label><input id="head" maxlength="60"></div>
+<div class="two" id="verlof" hidden><div><label for="van">Dicht vanaf</label><input id="van" type="date"></div><div><label for="tot">Tot en met</label><input id="tot" type="date"></div></div>
+<div class="row" id="tones" role="group" aria-label="Kleur"></div>
+<div><b>Foto</b><div id="fotos" class="fotos" role="group" aria-label="Foto kiezen"></div></div>
+<div class="row"><label class="btn" for="photo" style="margin:0">Eigen foto toevoegen</label><input id="photo" type="file" accept="image/*" hidden></div>
+<details><summary>Liever een tekening</summary><div class="row" id="scenes" role="group" aria-label="Tekening"></div></details>
+</div>
+</div>
+<div class="right">
+<section class="sec">
+<h2>De tekst</h2>
+<div class="row" role="group" aria-label="Versie van de tekst"><button id="kpage">Voor de pagina</button><button id="kgroup">Voor groepen</button></div>
+<textarea id="text" aria-label="Tekst van het bericht"></textarea>
+<div class="row"><button id="reset">Voorgestelde tekst terugzetten</button><button id="delown" hidden>Dit bericht wissen</button></div>
+</section>
+<section class="sec">
+<h2>Op je pagina zetten</h2>
+<button class="main" id="share">Deel beeld en tekst</button>
+<div class="two"><button class="main" id="save">Bewaar beeld</button><button class="main" id="copy">Kopieer tekst</button></div>
+<div class="two"><a class="btn" href="https://www.facebook.com/" target="_blank" rel="noopener">Open Facebook</a><button id="posted">Geplaatst</button></div>
+<p class="note">Lukt bewaren niet? Hou je vinger op het beeld en kies bewaren.</p>
+<div class="two" style="align-items:end"><div><label for="pdate">Later plaatsen</label><input id="pdate" type="date"></div><button id="padd">Inplannen</button></div>
+</section>
+<section class="sec">
+<h2>In groepen zetten</h2>
+<p class="note">Bewaar eerst het beeld. Tik dan bij een groep op Plaats: de groepstekst wordt gekopieerd en de groep gaat open.</p>
+<ul id="groups" class="list"></ul>
+<p id="empty">Nog geen groepen. Voeg hieronder de eerste toe, bijvoorbeeld een groep van je dorp.</p>
+<form id="add" class="box">
+<div><label for="gname">Naam van de groep</label><input id="gname" required maxlength="80"></div>
+<div><label for="gurl">Link van de groep</label><input id="gurl" required inputmode="url" autocapitalize="off" placeholder="facebook.com/groups/..."></div>
+<button class="main">Groep toevoegen</button>
+</form>
+<p class="note">Kijk eerst of reclame mag in de groep, en zet niet op één dag overal hetzelfde bericht. Facebook kan dat als spam zien.</p>
+</section>
+</div>
+</main>
+<main class="wrap cols" id="v-plan" hidden>
+<div class="stack">
+<section class="sec">
+<h2>Planning</h2>
+<ul id="plan" class="list"></ul>
+<p id="planempty">Er staat nog niets gepland. Kies hieronder je dagen en laat de tool vier weken invullen.</p>
+<div class="box"><b>Op welke dagen plaats je graag?</b><div class="row" id="days" role="group" aria-label="Dagen"></div><button class="main" id="fill">Vul de komende 4 weken</button></div>
+</section>
+</div>
+<div class="stack">
+<section class="sec">
+<h2>Wat werkt het best?</h2>
+<div id="best"></div>
+</section>
+<section class="sec">
+<h2>Al geplaatst</h2>
+<p class="note">Vul na een paar dagen in hoeveel likes en reacties je kreeg, en hoeveel nieuwe klanten. De tool kiest dan vaker wat werkt.</p>
+<ul id="done" class="list"></ul>
+</section>
+</div>
+</main>
+<main class="wrap cols" id="v-new" hidden>
+<div class="stack">
+<section class="sec" id="aibox">
+<h2>Laat een bericht schrijven</h2>
+<div class="box">
+<div><label for="topic">Waarover gaat het?</label><textarea id="topic" style="min-height:110px" maxlength="500" placeholder="Bijvoorbeeld: kermis in Klerken, of drie plaatsen vrij op donderdag"></textarea></div>
+<div class="row" id="moods" role="group" aria-label="Toon"></div>
+<button class="main" id="write">Schrijf het bericht</button>
+</div>
+<p class="note">Claude schrijft de titel, beide teksten en kiest een foto. Lees altijd na voor je het plaatst.</p>
+</section>
+<section class="sec"><h2>Zelf schrijven</h2><button id="blank">Begin met een leeg bericht</button></section>
+</div>
+<div class="stack">
+<section class="sec">
+<h2>Gegevens</h2>
+<p class="note">Pas je hier iets aan, dan verandert het in alle berichten.</p>
+<div><label for="tel">Telefoon</label><input id="tel" maxlength="24"></div>
+<div><label for="prijs">Prijs in de tekst</label><input id="prijs" maxlength="140"></div>
+<div><label for="foot">Prijs op het beeld, twee regels</label><textarea id="foot" style="min-height:80px" maxlength="90"></textarea></div>
+</section>
+<section class="sec" id="mine" hidden>
+<h2>Eigen foto's</h2>
+<ul id="minelist" class="list"></ul>
+</section>
+<p class="note">De andere foto's komen van Pexels en zijn vrij te gebruiken voor reclame.</p>
+</div>
+</main>
+<p class="wrap note" id="nosave" hidden>Wijzigingen worden nu niet bewaard.</p>
+<nav aria-label="Onderdelen"><button data-v="posts">Berichten</button><button data-v="plan">Planning</button><button data-v="new">Nieuw</button></nav>
+<div id="say" role="status" hidden></div>
+<script>
+// Bewaart alles op dit toestel: gegevens in localStorage, eigen foto's in IndexedDB.
+const URLS={},BLOBS={};
+{const K='strijk/';let idb;
+const open=new Promise((ok,no)=>{const r=indexedDB.open('strijkpunt',1);r.onupgradeneeded=()=>r.result.createObjectStore('fotos');r.onsuccess=()=>ok(idb=r.result);r.onerror=()=>no(r.error)});
+const tx=(m,f)=>open.then(d=>new Promise((ok,no)=>{const t=d.transaction('fotos',m),r=f(t.objectStore('fotos'));t.oncomplete=()=>ok(r?.result);t.onerror=()=>no(t.error)}));
+const keep=(id,b)=>{BLOBS[id]=b;URLS[id]=URL.createObjectURL(b)};
+const load=(async()=>{try{const k=await tx('readonly',s=>s.getAllKeys()),v=await tx('readonly',s=>s.getAll());k.forEach((id,i)=>keep(id,new Blob([v[i].b],{type:v[i].t})))}catch{}})();
+const db={doc:p=>({set:async d=>localStorage.setItem(K+p,JSON.stringify(d)),delete:async()=>localStorage.removeItem(K+p)}),
+collection:c=>({get:async()=>({docs:Object.keys(localStorage).filter(k=>k.startsWith(K+c+'/')).map(k=>({id:k.slice((K+c+'/').length),data:()=>JSON.parse(localStorage.getItem(k))}))})})};
+const assets={upload:async b=>{const id='x'+Date.now(),a=await b.arrayBuffer();await tx('readwrite',s=>s.put({b:a,t:b.type},id));keep(id,b);return{id}},delete:async id=>{await tx('readwrite',s=>s.delete(id))}};
+const downloads={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click()}};
+window.claude={use:async n=>{await load;return{db,assets,downloads}[n]??null}}}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),TEL='0491 12 44 63';
+const TONES={roze:['#efd3cd','#8a3f5c','#fbeeea','#d9a59f'],blauw:['#cbdbe4','#38566c','#eef4f7','#93b3c6'],linnen:['#eadfce','#6b4a3a','#faf5ec','#cdb491'],lila:['#dcd3e6','#5a4478','#f3eff8','#b3a0c9']};
+const SCENES={stapel:'Gevouwen was',hemden:'Hemden',mand:'Strijkmand',ijzer:'Strijkijzer'};
+// maanden: wanneer een bericht past; leeg = het hele jaar
+const PRIJS='1 dienstencheque per uur, plus € 1,50 administratiekost per cheque';
+const POSTS=[
+{id:'nieuwjaar',n:'Goed voornemen',m:[12,1],w:'Rond nieuwjaar',s:'f4959880',t:'lila',h:'Goed voornemen: nooit meer strijken',
+p:`Meer sporten? Tegen 10 januari vergeten.
+Minder snoepen? Er liggen nog pralines.
+Nooit meer strijken? Kijk, dát houden we samen vol.
+
+Breng je strijkmand binnen bij Strijkpunt Lynn in Klerken en je eerste voornemen van het jaar is al gelukt.
+
+${PRIJS}. Bel me op ${TEL}.
+
+Welk voornemen heb jij al opgegeven? Eerlijk zijn in de reacties!
+Lynn`,
+g:`Een goed voornemen dat je wél volhoudt: nooit meer zelf strijken. Ik doe het voor jou bij Strijkpunt Lynn in Klerken. ${PRIJS}. Bel ${TEL}. Gelukkig nieuwjaar allemaal!`},
+{id:'kennis',n:'Ze bestaan echt',m:[],w:'Het hele jaar',s:'f28576632',t:'roze',h:'Iemand die graag strijkt? Ze bestaat!',
+p:`Sommige mensen verzamelen postzegels. Anderen lopen marathons. Ik strijk.
+
+Ja, vrijwillig. En ja, ook jouw hemden.
+
+Ik ben Lynn van Strijkpunt Lynn in Klerken. Jij brengt de kreuken, ik geef ze niet terug.
+
+${PRIJS}. Bel me op ${TEL}.
+
+Ken je iemand met een strijkberg waar je op kan skiën? Tag gerust.`,
+g:`Dag buren! Ik ben Lynn uit Klerken en ik strijk graag. Echt waar. Dus als jij het níet graag doet, zijn wij voor elkaar gemaakt. ${PRIJS}. Bel me op ${TEL}.`},
+{id:'brief',n:'Brief van je strijkmand',m:[],w:'Het hele jaar',s:'f8580730',t:'blauw',h:'Een brief van je strijkmand',
+p:`Beste baasje,
+
+Ik sta hier nu al drie weken. De kat slaapt op mij. Onderaan ligt een zomerkleedje dat denkt dat het nog juli is.
+
+Ik vraag niet veel. Breng mij gewoon eens naar Lynn in Klerken. Ze zeggen dat je daar plat en gelukkig van terugkomt.
+
+Groetjes,
+je strijkmand
+
+PS: ${PRIJS}. Ik heb het nummer al opgezocht: ${TEL}.`,
+g:`Mijn strijkmand heeft mij een brief geschreven: ze wil naar Lynn. Die van jou misschien ook? Strijkpunt Lynn in Klerken, ${PRIJS}. ${TEL}`},
+{id:'cheque',n:'Rekensom',m:[],w:'Het hele jaar',s:'f4210372',t:'linnen',h:'De makkelijkste rekensom van de week',
+p:`Even hoofdrekenen.
+
+Ik strijk een uur. Jij geeft 1 dienstencheque en € 1,50 administratiekost.
+Ik strijk twee uur. Dat zijn 2 cheques en € 3.
+
+En jij? Jij strijkt nul uur. Dat is meteen het mooiste getal van de hele som.
+
+Strijkpunt Lynn in Klerken, ${TEL}.
+
+Wat doe jij met een uur extra? Zeg het hieronder.`,
+g:`Rekensommetje: 1 uur strijk = 1 dienstencheque + € 1,50 administratiekost. Jouw aandeel in het strijkwerk = 0. Strijkpunt Lynn in Klerken, ${TEL}.`},
+{id:'zondag',n:'Zetel of strijkplank',m:[],w:'Goed op zondag',s:'f5202801',t:'roze',h:'Zondagavond: team zetel of team plank?',
+p:`Het is zondagavond en je moet kiezen.
+
+Team zetel: dekentje, serie, iets lekkers.
+Team strijkplank: stoom in je gezicht en een hemd met te veel knopen.
+
+Ik neem de plank wel. Blijf jij maar liggen.
+
+Strijkpunt Lynn in Klerken. ${PRIJS}. Bel me op ${TEL}.
+
+In welk team zit jij vanavond?`,
+g:`Zondagavondvraag: wie ligt er in de zetel en wie staat er te strijken? Dat tweede doe ik graag voor jou. Strijkpunt Lynn in Klerken, ${PRIJS}. ${TEL}`},
+{id:'types',n:'Welke strijker ben jij',m:[],w:'Het hele jaar',s:'f17315934',t:'blauw',h:'Welke strijker ben jij?',
+p:`De uitsteller: "Dat doe ik morgen wel." Zegt dat sinds oktober.
+De optimist: hangt het in de badkamer en hoopt op stoom.
+De goochelaar: strijkt alleen de kraag en houdt zijn trui aan.
+De slimme: brengt alles naar Lynn.
+
+Welke ben jij? En wie in je familie is de goochelaar?
+
+Strijkpunt Lynn in Klerken. ${PRIJS}. ${TEL}`,
+g:`Wie strijkt er ook alleen de kraag en houdt dan heel de dag een trui aan? Bij mij krijg je het hele hemd glad. Strijkpunt Lynn in Klerken, ${PRIJS}. ${TEL}`},
+{id:'contact',n:'Contactadvertentie',m:[],w:'Leuk rond Valentijn',s:'f41465614',t:'linnen',h:'Eenzaam hemd zoekt warm strijkijzer',
+p:`Hemd, maat medium, wat gekreukt door het leven, zoekt warm strijkijzer voor een gladde relatie.
+
+Ik hou van kapstokken, propere kasten en rustige avonden. Niet van de wasmand, daar heb ik te lang gezeten.
+
+Strijkijzer gevonden! Het staat bij Lynn in Klerken en heeft plaats voor nog veel meer hemden.
+
+${PRIJS}. Bel ${TEL}.`,
+g:`Eenzaam hemd zoekt warm strijkijzer. Dat staat bij mij, Strijkpunt Lynn in Klerken. Broeken, kleedjes en lakens zijn ook welkom. ${PRIJS}. ${TEL}`},
+{id:'lakens',n:'Het hoeslaken',m:[],w:'Het hele jaar',s:'f31902663',t:'lila',h:'Hoeslaken tegen mens: 1-0',
+p:`Je begint vol goede moed. Hoek in hoek. Je draait het om. Je bent een hoek kwijt. Je zit er zelf in.
+
+Uiteindelijk maak je er een bol van en duw je die achteraan in de kast. We hebben het allemaal gedaan.
+
+Geef dat hoeslaken maar aan mij, samen met de rest van de strijk. Dan slaap jij vannacht als winnaar.
+
+Strijkpunt Lynn in Klerken. ${PRIJS}. ${TEL}
+
+Hand omhoog wie er ook een bol van maakt!`,
+g:`Wie maakt van een hoeslaken ook gewoon een bol? Geen schande. Breng je lakens bij mij en ze komen glad terug. Strijkpunt Lynn in Klerken, ${PRIJS}. ${TEL}`},
+{id:'lente',n:'Feest in de familie',m:[4,5],w:'April en mei',s:'f4153098',t:'roze',h:'Het kind is er klaar voor. Het hemd ook?',
+p:`De taart is besteld. De tante uit Limburg komt. De schoenen passen nog net.
+
+En dan zie je het om negen uur 's morgens hangen: het feesthemd, vol kreuken.
+
+Laat het niet zover komen. Breng de feestkleren en het tafellaken op tijd naar Strijkpunt Lynn in Klerken. Vlekken van de chocomousse zijn voor nadien.
+
+${PRIJS}. Bel ${TEL}.`,
+g:`Communie of lentefeest op komst? Breng de feestkleren en het tafellaken op tijd binnen, dan is dat al geregeld. Strijkpunt Lynn in Klerken, ${PRIJS}. ${TEL}`},
+{id:'mama',n:'Cadeau voor mama',m:[5],w:'Moederdag',s:'f27949558',t:'linnen',h:'Mama wil geen parfum. Ze wil rust.',
+p:`Tip voor iedereen die weer op het laatste moment een cadeau zoekt.
+
+Neem stilletjes de strijkmand van mama mee. Breng ze naar Strijkpunt Lynn in Klerken. Zet alles gestreken terug en zeg niets.
+
+Het gezicht dat je dan ziet, krijg je met geen enkel parfum.
+
+${PRIJS}. Bel ${TEL}.
+
+Tag je broer of zus, dan delen jullie de kosten.`,
+g:`Cadeautip voor Moederdag: ontvoer haar strijkmand en breng ze gestreken terug. Ik help je daar graag bij. Strijkpunt Lynn in Klerken, ${PRIJS}. ${TEL}`},
+{id:'zomer',n:'Souvenir',m:[7,8],w:'Juli en augustus',s:'f11309673',t:'linnen',h:'Ons souvenir: een berg was',
+p:`Wat hebben we meegebracht uit vakantie?
+
+Een magneet voor op de frigo.
+Zand, overal.
+En een valies vol kleren, waarvan we de helft niet eens gedragen hebben.
+
+De magneet mag je houden. Het zand ook. De strijk, die neem ik over zodra ze gewassen en droog is.
+
+Strijkpunt Lynn in Klerken. ${PRIJS}. ${TEL}
+
+Wat neem jij altijd mee op reis en draag je nooit?`,
+g:`Terug van vakantie met een bruin kleurtje en een berg was? Was en droog ze, dan strijk ik ze. Strijkpunt Lynn in Klerken, ${PRIJS}. ${TEL}`},
+{id:'school',n:'Schoolrapport',m:[8,9],w:'Eind augustus',s:'f4440574',t:'blauw',h:'Rapport van de ouders: strijken 3/10',
+p:`Brooddozen vullen: 8/10.
+Op tijd aan de poort: 6/10, met verzachtende omstandigheden.
+Turnzak niet vergeten: 5/10.
+Strijken: 3/10. "Kan beter, maar heeft geen zin."
+
+Geen paniek, voor dat laatste vak geef ik geen bijles. Ik maak gewoon je huiswerk.
+
+Strijkpunt Lynn in Klerken. ${PRIJS}. ${TEL}
+
+Hoeveel geef jij jezelf?`,
+g:`Ouders met een onvoldoende voor strijken: ik maak jullie huiswerk. Strijkpunt Lynn in Klerken, ${PRIJS}. Bel ${TEL}.`},
+{id:'herfst',n:'Weerbericht',m:[10,11],w:'Herfst',s:'f9462648',t:'blauw',h:'Weerbericht: overal kreuken',
+p:`Goedenavond, hier is het weer voor uw strijkmand.
+
+In het westen trekt een zone met natte handdoeken binnen. Op de zolder kans op opstapelingen tot een meter hoog. Tegen het weekend dreigt er een lawine van sokken.
+
+Alleen boven Klerken klaart het op. Daar meldt Strijkpunt Lynn stoom, warmte en gladde vooruitzichten.
+
+${PRIJS}. Bel ${TEL}.`,
+g:`Weerbericht: overal kreuken, met opklaringen boven Klerken. Daar staat mijn strijkijzer warm. Strijkpunt Lynn, ${PRIJS}. ${TEL}`},
+{id:'kerst',n:'Het tafellaken',m:[12],w:'December',s:'f30982829',t:'roze',h:'Het tafellaken komt weer uit de kast',
+p:`Het heeft een jaar gewacht, onderaan in de kast. Met de vouwen van vorig jaar en een klein vlekje van nonkel Luc zijn saus.
+
+Nu mag het weer schitteren. Was het even, breng het binnen, en ik zorg dat het glad op tafel ligt voor de gasten komen.
+
+Nonkel Luc krijgt dit jaar een slabbetje.
+
+Strijkpunt Lynn in Klerken. ${PRIJS}. ${TEL}
+
+Wie is de nonkel Luc aan jullie tafel?`,
+g:`Komt het feesttafellaken weer vol vouwen uit de kast? Ik strijk het glad, en de servetten ook. Strijkpunt Lynn in Klerken, ${PRIJS}. ${TEL}`},
+{id:'hulp',n:'Gevonden voorwerpen',m:[],w:'Het hele jaar',s:'f4959868',t:'lila',h:'Gevonden onderaan je strijkmand',
+p:`Wat er onderaan een strijkmand ligt, als je er eindelijk aan toekomt:
+
+Dat ene hemd dat je al maanden zoekt.
+Een kinderbroek die intussen twee maten te klein is.
+Je goede humeur van voor je begon te strijken.
+
+Wacht niet tot je de bodem ziet. Breng de mand binnen bij Strijkpunt Lynn in Klerken.
+
+${PRIJS}. ${TEL}
+
+Wat is het oudste stuk in jouw mand?`,
+g:`Wat ligt er bij jou al het langst onderaan de strijkmand? Breng het eens binnen, dan kan je het weer dragen. Strijkpunt Lynn in Klerken, ${PRIJS}. ${TEL}`}];
+
+const FOTOS={4959880:'Wasmand in de armen',4959868:'Witte was in een mand',8580730:'Rieten mand met kledij',11309673:'Mand met handdoeken',31902663:'Witte lakens',4210372:'Handdoeken op een krukje',4440574:'Stapel gevouwen kledij',27949558:'Gevouwen linnen met heide',30982829:'Roze linnen',17315934:'Linnen hemden',4153098:'Blouses in roze tinten',41465614:'Hemden op kapstokken',5202801:'Strijken op een roze plank',9462648:'Wit hemd strijken',28576632:'Strijkijzer en wit hemd'};
+// ---- tekeningen, licht van links ----
+const shirt=(x,c,d)=>`<g transform="translate(${x} 96)"><path d="M0 4V-18C0-32 20-30 18-46C16-60-6-60-8-46" fill="none" stroke="#7b5b4a" stroke-width="6" stroke-linecap="round"/><path d="M-40 0C-62 8-96 20-108 40L-124 250L-88 256L-78 120L-80 322Q0 336 80 322L78 120L88 256L124 250L108 40C96 20 62 8 40 0Q0 26-40 0Z" fill="${c}"/><path d="M40 0C62 8 96 20 108 40L124 250L88 256L78 120L80 322Q56 328 30 330C44 230 40 110 22 14Z" fill="${d}" opacity=".45"/><path d="M-78 120L-72 70M78 120L72 70M0 30V331" stroke="${d}" stroke-width="3" fill="none"/><path d="M-42 0L-14 46L0 20L14 46L42 0Q0 22-42 0Z" fill="#fff" stroke="${d}" stroke-width="3" stroke-linejoin="round"/>${[70,120,170,220,270].map(y=>`<circle cx="9" cy="${y}" r="4.5" fill="${d}"/>`).join('')}</g>`;
+const fold=(x,y,w,h,c,d)=>`<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h/2}" fill="${c}"/><path d="M${x+h/2} ${y+h}H${x+w-h/2}a${h/2} ${h/2} 0 0 0 ${h/2}-${h/2}H${x+h*.2}Q${x+h*.2} ${y+h} ${x+h/2} ${y+h}Z" fill="${d}" opacity=".3"/><path d="M${x+w-h*.2} ${y+h/2}H${x+h*.62}a${h*.12} ${h*.12} 0 0 1 0-${h*.24}" fill="none" stroke="${d}" stroke-width="4" stroke-linecap="round"/></g>`;
+const lav=(x,y,r)=>`<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0 0H190" stroke="#7d9273" stroke-width="5" stroke-linecap="round"/>${[0,1,2,3,4,5].map(i=>`<ellipse cx="${186+i*17}" cy="-8" rx="12" ry="7" transform="rotate(-24 ${186+i*17} -8)" fill="#9a83bd"/><ellipse cx="${190+i*17}" cy="8" rx="12" ry="7" transform="rotate(24 ${190+i*17} 8)" fill="#7f68a6"/>`).join('')}</g>`;
+const ART={
+stapel:([b,k,l,d])=>`<ellipse cx="560" cy="452" rx="330" ry="16" fill="${k}" opacity=".18"/>${fold(260,376,580,74,'#fff',d)}${fold(280,304,545,72,d,k)}${fold(266,238,560,66,l,d)}${fold(296,174,510,64,'#fff',d)}${fold(310,116,480,58,b,k)}${lav(420,100,-7)}`,
+hemden:([b,k,l,d])=>`<path d="M60 38H1020" stroke="#8d6a56" stroke-width="13" stroke-linecap="round"/>${shirt(210,'#fff',d)}${shirt(430,d,k)}${shirt(650,l,d)}${shirt(870,'#fff',d)}`,
+mand:([b,k,l,d])=>`<defs><pattern id="w" width="52" height="36" patternUnits="userSpaceOnUse"><rect width="52" height="36" fill="#b98d64"/><rect x="2" y="2" width="48" height="14" rx="7" fill="#dbb68b"/><rect x="-24" y="20" width="48" height="14" rx="7" fill="#d0a878"/><rect x="28" y="20" width="48" height="14" rx="7" fill="#d0a878"/></pattern></defs><ellipse cx="540" cy="456" rx="320" ry="16" fill="${k}" opacity=".18"/><path d="M300 230C290 130 390 90 450 120C500 50 610 60 640 116C720 80 800 140 780 230Z" fill="#fff"/><path d="M450 120C440 160 470 190 460 230H300C290 130 390 90 450 120Z" fill="${d}"/><path d="M640 116C616 160 650 190 640 230H780C800 140 720 80 640 116Z" fill="${l}"/><path d="M640 116C616 160 650 190 640 230M540 84C520 130 560 170 545 230M350 140C340 170 360 200 350 230M720 124C704 160 730 190 716 230" stroke="${k}" opacity=".35" stroke-width="4" fill="none"/><path d="M280 226L318 440Q322 454 340 454H740Q758 454 762 440L800 226Z" fill="url(#w)"/><path d="M640 226H800L762 440Q758 454 740 454H610Z" fill="#6b4a3a" opacity=".16"/><rect x="262" y="206" width="556" height="38" rx="19" fill="#c99e70"/><rect x="274" y="211" width="532" height="9" rx="4.5" fill="#ecd0ab"/><path d="M690 226C690 226 700 330 742 342C776 330 770 226 770 226Z" fill="${b}"/><path d="M720 232Q724 290 742 334" stroke="${k}" opacity=".35" stroke-width="4" fill="none"/>`,
+ijzer:([b,k,l,d])=>`<path d="M120 420q22-36 44 0t44 0t44 0t40 0H1080V470H120Z" fill="#fff"/><path d="M120 446q22-18 44 0t44 0t44 0t40 0H1080" stroke="${d}" stroke-width="5" fill="none"/><g transform="translate(130 68)"><path d="M690 118C780 100 800 20 960-20" fill="none" stroke="${k}" stroke-width="10"/><path d="M366 190C384 92 480 58 590 62C664 65 686 100 678 160" fill="none" stroke="${k}" stroke-width="40" stroke-linecap="round"/><path d="M384 168C410 100 490 72 590 74" fill="none" stroke="#fff" opacity=".35" stroke-width="7" stroke-linecap="round"/><path d="M212 322C250 214 372 146 520 142H660C692 142 706 166 711 206L726 322Z" fill="${l}"/><path d="M212 322C224 288 244 260 270 236C400 268 560 276 719 268L726 322Z" fill="${d}"/><path d="M350 218C400 184 460 172 530 170V214C470 222 410 226 350 218Z" fill="#a9c6d6"/><circle cx="622" cy="204" r="30" fill="${k}"/><path d="M622 204V184" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M200 322H730Q738 322 738 332V342Q738 352 728 352H196Q178 352 188 338Z" fill="#9a8f98"/><path d="M200 325H728" stroke="#fff" opacity=".6" stroke-width="4"/></g><g stroke="#fff" stroke-width="9" stroke-linecap="round" fill="none" opacity=".8"><path d="M250 330q-24-30 0-60t0-60"/><path d="M196 350q-20-26 0-52t0-52"/></g>`};
+const artSvg=(s,t)=>{const p=TONES[t],[b,k,l]=p;return`<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="520" viewBox="0 0 1080 520"><linearGradient id="z" x2="0" y2="1"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".6" stop-color="#fff" stop-opacity=".3"/></linearGradient><path d="M60 0H300L460 440H220ZM340 0H580L740 440H500Z" fill="url(#z)"/><rect y="440" width="1080" height="80" fill="${l}"/>${ART[s](p)}</svg>`};
+const cache={};
+const art=(s,t)=>cache[s+t]??=new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(artSvg(s,t))});
+const foto=id=>cache[id]??=fetch('fotos/'+id+'.jpg').then(r=>{if(!r.ok)throw r.status;return r.blob()}).then(b=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(b)})).catch(e=>{delete cache[id];throw e});
+const fonts=Promise.race([Promise.all([document.fonts.load('100px "Young Serif"'),document.fonts.load('700 40px Figtree')]),new Promise(r=>setTimeout(r,4000))]).catch(()=>{});
+
+POSTS.push(
+{id:'vrij',n:'Plaats vrij',q:1,w:'Praktisch',s:'f4959868',t:'roze',h:'Er is nog plaats voor jouw strijkmand',
+p:`Goed nieuws voor wie al een tijdje rond zijn strijkmand heen loopt: ik heb deze week nog plaats.
+
+Bel me op ${TEL} en we spreken af wanneer je ze mag binnenbrengen. ${PRIJS}.
+
+Wie eerst belt, is eerst van zijn strijk verlost.
+Lynn, Strijkpunt Lynn in Klerken`,
+g:`Ik heb deze week nog plaats voor extra strijk bij Strijkpunt Lynn in Klerken. ${PRIJS}. Interesse? Bel me op ${TEL}.`},
+{id:'volzet',n:'Volzet',q:1,w:'Praktisch',s:'f41465614',t:'blauw',h:'Deze week is mijn strijkplank volzet',
+p:`Mijn strijkijzer draait overuren: deze week zit ik vol. Bedankt allemaal!
+
+Wil je er volgende week graag bij zijn? Bel me dan nu al op ${TEL}, dan hou ik een plaatsje vrij.
+Lynn, Strijkpunt Lynn in Klerken`,
+g:`Deze week zit ik volledig vol, bedankt daarvoor! Voor volgende week kan je al bellen naar ${TEL}. Strijkpunt Lynn in Klerken`},
+{id:'verlof',n:'Verlof',q:1,w:'Praktisch',s:'f30982829',t:'linnen',h:'Het strijkijzer mag even afkoelen',
+p:`Ook een strijkijzer heeft vakantie nodig. Strijkpunt Lynn is dicht van {VAN} tot en met {TOT}.
+
+Heb je voor die tijd nog strijk? Breng ze op tijd binnen. Daarna sta ik weer klaar met verse stoom.
+
+Bellen kan op ${TEL}. Tot binnenkort!
+Lynn`,
+g:`Strijkpunt Lynn in Klerken is dicht van {VAN} tot en met {TOT}. Nog strijk voor die tijd? Bel me op ${TEL}.`});
+// periode per bericht als maand*100+dag, van en tot
+const WIN={nieuwjaar:[1227,115],lente:[401,520],mama:[425,510],zomer:[701,831],school:[820,910],herfst:[1001,1130],kerst:[1205,1224]};
+const fitsOn=(p,d)=>{const w=WIN[p.id];if(!w)return false;const x=(d.getMonth()+1)*100+d.getDate();return w[0]<=w[1]?x>=w[0]&&x<=w[1]:x>=w[0]||x<=w[1]};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const day=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const nice=s=>day(s).toLocaleDateString('nl-BE',{weekday:'long',day:'numeric',month:'long'});
+const now=()=>iso(new Date());
+const fits=p=>fitsOn(p,new Date());
+const el=(t,o={},...k)=>{const e=Object.assign(document.createElement(t),o);e.append(...k);return e};
+
+// ---- gegevens en bewaren ----
+const FOOT='1 dienstencheque per uur\n+ € 1,50 administratiekost per cheque';
+let set={tel:TEL,prijs:PRIJS,foot:FOOT,days:[2,0],van:'',tot:''};
+const edits={},memo={};let groups=[],plan=[],mine=[],db=null,assets=null,sample=null,dl=null;
+const hot=window.claude?.hot;let cur=POSTS[0],kind='p',view='posts',filter='alles',mood='Grappig',story=false,blob=null,run=0;
+const queue={},pend={};
+const write=(path,data)=>{const q=queue[path];q.chain=q.chain.then(()=>data?db.doc(path).set(data):db.doc(path).delete()).catch(()=>{$('nosave').hidden=false})};
+const store=(path,data)=>{const q=queue[path]??={chain:Promise.resolve()};clearTimeout(q.t);if(!db){pend[path]=data;return}q.t=setTimeout(()=>write(path,data),data?500:0)};
+const put=(c,o)=>{const{id,...r}=o;store(c+'/'+id,{...r})};
+const out=t=>t.replaceAll(TEL,set.tel).replaceAll(PRIJS,set.prijs).replaceAll('{VAN}',set.van?nice(set.van):'[datum]').replaceAll('{TOT}',set.tot?nice(set.tot):'[datum]');
+const back=t=>{for(const[a,b]of[[set.prijs,PRIJS],[set.tel,TEL]])if(a&&a.length>5)t=t.replaceAll(a,b);return t};
+const raw=(p,k)=>edits[p.id]?.[k]??p[k]??'';
+const val=(p,k)=>k==='s'||k==='t'?raw(p,k):out(String(raw(p,k)));
+const edit=(k,v)=>{edits[cur.id]={...edits[cur.id],[k]:k==='s'||k==='t'?v:back(v)};store('edits/'+cur.id,{...edits[cur.id]})};
+const say=t=>{$('say').textContent=t;$('say').hidden=false;clearTimeout(say.t);say.t=setTimeout(()=>$('say').hidden=true,3800)};
+const own=id=>cache['a'+id]??=Promise.resolve(BLOBS[id]).then(b=>b||Promise.reject()).then(b=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(b)})).catch(e=>{delete cache['a'+id];throw e});
+
+// ---- beeld ----
+async function paint(cv,p,size,tall){
+  if(!cv)return;const s=val(p,'s'),t=val(p,'t'),c=TONES[t]||TONES.roze;let ph=null;
+  if(/^f\d+$/.test(s)&&FOTOS[s.slice(1)])ph=await foto(s.slice(1)).catch(()=>null);
+  else if(memo[s])ph=memo[s];
+  else if(/^a\w+$/.test(s))ph=await own(s.slice(1)).catch(()=>null);
+  const im=ph?null:await art(SCENES[s]?s:'stapel',TONES[t]?t:'roze');await fonts;
+  const H=tall?1920:1080,off=tall?190:0,top=off+(tall?400:ph?320:400),bot=tall?1500:940;
+  cv.width=size;cv.height=size*H/1080;const x=cv.getContext('2d');x.scale(size/1080,size/1080);
+  x.fillStyle=c[0];x.fillRect(0,0,1080,H);
+  if(ph){const h0=bot-top,r=Math.max(1080/ph.width,h0/ph.height),w=1080/r,h=h0/r;x.drawImage(ph,(ph.width-w)/2,(ph.height-h)/2,w,h,0,top,1080,h0)}
+  else x.drawImage(im,0,bot-520);
+  x.fillStyle=c[1];x.fillRect(0,bot,1080,H-bot);
+  x.textBaseline='alphabetic';let fs=tall?124:112,lines;const area=top-off;
+  for(;;fs-=4){x.font=fs+'px "Young Serif",Georgia,serif';lines=[];let l='';
+    for(const w of val(p,'h').trim().split(/[ \t\n]+/)){const n=l?l+' '+w:w;if(l&&x.measureText(n).width>940){lines.push(l);l=w}else l=n}
+    lines.push(l);if(fs<=40||lines.length*fs*1.08<=area-90&&lines.every(l=>x.measureText(l).width<=940))break}
+  let y=off+(area-lines.length*fs*1.08)/2+fs*.84;for(const l of lines){x.fillText(l,70,y);y+=fs*1.08}
+  x.fillStyle='#fff';const foot=set.foot.split('\n').slice(0,2),b=bot;
+  if(tall){x.font='60px "Young Serif",Georgia,serif';x.fillText('Strijkpunt Lynn, Klerken',70,b+100);x.font='700 84px Figtree,sans-serif';x.fillText(set.tel,70,b+200);x.font='600 38px Figtree,sans-serif';foot.forEach((l,i)=>x.fillText(l,70,b+270+i*50,940))}
+  else{x.font='40px "Young Serif",Georgia,serif';x.fillText('Strijkpunt Lynn, Klerken',70,b+49,540);x.font='600 26px Figtree,sans-serif';foot.forEach((l,i)=>x.fillText(l,70,b+87+i*33,540));
+    x.textAlign='right';x.font='700 56px Figtree,sans-serif';x.fillText(set.tel,1010,b+89,400);x.textAlign='left'}
+}
+async function refresh(){const id=++run,p=cur,cv=document.createElement('canvas');blob=null;await paint(cv,p,1080,story);if(id!==run)return;
+  $('pic').src=cv.toDataURL('image/jpeg',.93);$('pic').alt='Beeld bij het bericht: '+val(p,'h');cv.toBlob(b=>{if(id===run)blob=b},'image/jpeg',.93);paint($('c-'+p.id),p,264)}
+const thumbs=()=>POSTS.forEach(p=>paint($('c-'+p.id),p,264));
+
+// ---- leren: gemiddelde per bericht ----
+const stats=id=>{const r=plan.filter(x=>x.post===id&&x.done&&x.likes!=null);return r.length?{l:r.reduce((a,x)=>a+x.likes,0)/r.length,k:r.reduce((a,x)=>a+(x.klanten||0),0)}:null};
+const score=id=>{const s=stats(id);return s?s.l+s.k*10:null};
+const name=id=>POSTS.find(p=>p.id===id)?.n||'Gewist bericht';
+
+// ---- tekenen van de lijsten ----
+const press=(sel,f)=>document.querySelectorAll(sel).forEach(b=>b.setAttribute('aria-pressed',!!f(b)));
+function strip(){
+  const L=POSTS.filter(p=>filter==='alles'||(filter==='nu'?fits(p):filter==='kort'?p.q:p.own)).sort((a,b)=>(b.own?1:0)-(a.own?1:0)||fits(b)-fits(a)||(a.q?1:0)-(b.q?1:0)||(WIN[a.id]?1:0)-(WIN[b.id]?1:0));
+  $('strip').replaceChildren(...L.map(p=>{const c=el('canvas',{id:'c-'+p.id,width:264,height:264}),b=el('button',{className:fits(p)?'now':''},c,p.n,el('small',{textContent:fits(p)?'Past nu':p.w}));b.dataset.id=p.id;b.setAttribute('aria-pressed',p.id===cur.id);return b}));
+  if(!L.length)$('strip').append(el('p',{textContent:filter==='nu'?'Nu past er geen seizoensbericht. Kies er een bij Alles.':'Je hebt nog geen eigen berichten. Maak er een bij Nieuw.'}));
+  press('#filters button',b=>b.dataset.v===filter);thumbs()}
+function pics(){
+  $('fotos').replaceChildren(...mine.map(m=>['a'+m.a,m.n||'Eigen foto',URLS[m.a]||'']).concat(Object.entries(memo).map(([k,i])=>[k,'Eigen foto',i.src]),Object.entries(FOTOS).map(([k,n])=>['f'+k,n,'fotos/'+k+'.jpg'])).map(([v,n,src])=>{const b=el('button',{},el('img',{src,alt:'',loading:'lazy'}));b.dataset.v=v;b.setAttribute('aria-label',n);return b}));
+  press('#fotos button',b=>b.dataset.v===val(cur,'s'));
+  $('mine').hidden=!mine.length;$('minelist').replaceChildren(...mine.map(m=>{const x=el('button',{className:'del',textContent:'Wis'});sure(x,()=>{mine=mine.filter(o=>o!==m);store('photos/'+m.id,null);assets?.delete(m.a).catch(()=>{});pics();thumbs();refresh()});
+    return el('li',{},el('img',{src:URLS[m.a]||'',alt:'',style:'width:120px;height:84px;object-fit:cover;border-radius:10px'}),x)}))}
+const sure=(x,f)=>x.onclick=()=>{if(x.dataset.sure)f();else{x.dataset.sure=1;x.textContent='Zeker?'}};
+function show(){
+  press('#strip button',b=>b.dataset.id===cur.id);
+  if(document.activeElement!==$('head'))$('head').value=val(cur,'h');if(document.activeElement!==$('text'))$('text').value=val(cur,kind);
+  $('kpage').setAttribute('aria-pressed',kind==='p');$('kgroup').setAttribute('aria-pressed',kind==='g');
+  $('fsq').setAttribute('aria-pressed',!story);$('fst').setAttribute('aria-pressed',story);
+  press('#tones button',b=>b.dataset.v===val(cur,'t'));press('#scenes button,#fotos button',b=>b.dataset.v===val(cur,'s'));
+  $('verlof').hidden=cur.id!=='verlof';$('van').value=set.van;$('tot').value=set.tot;
+  $('delown').hidden=!cur.own;delete $('delown').dataset.sure;$('delown').textContent='Dit bericht wissen';$('reset').hidden=!!cur.own;
+  drawGroups();refresh()}
+function drawGroups(){
+  $('empty').hidden=groups.length>0;$('groups').replaceChildren(...groups.map(g=>{
+    const last=Math.max(0,...Object.values(g.log||{})),ago=Math.floor((Date.now()-last)/864e5),s=el('small',{textContent:!last?'Nog niets geplaatst':(g.log[cur.id]?'Dit bericht stond hier al. ':'')+(ago<1?'Vandaag nog geplaatst':'Laatst '+ago+(ago===1?' dag':' dagen')+' geleden')});
+    if(last&&ago<4)s.className='warn';
+    const a=el('a',{className:'btn main',textContent:'Plaats',href:g.url,target:'_blank',rel:'noopener'}),x=el('button',{className:'del',textContent:'Wis'});x.setAttribute('aria-label','Wis groep '+g.name);
+    a.onclick=()=>{navigator.clipboard.writeText(val(cur,'g')).then(()=>say('Groepstekst gekopieerd. Plak ze in de groep.'),()=>say('Kopiëren lukte niet. Kopieer de tekst zelf.'));g.log={...g.log,[cur.id]:Date.now()};put('groups',g);setTimeout(drawGroups,300)};
+    sure(x,()=>{groups=groups.filter(o=>o!==g);store('groups/'+g.id,null);drawGroups()});
+    return el('li',{},el('div',{},el('b',{textContent:g.name}),s),a,x)}))}
+const open=id=>{const p=POSTS.find(p=>p.id===id);if(!p)return say('Dit bericht bestaat niet meer.');cur=p;filter='alles';strip();go('posts');show();$('v-posts').scrollIntoView()};
+const finish=x=>{x.done=Date.now();put('plan',x);drawPlan();say('Genoteerd. Vul later de likes in bij Planning.')};
+function drawPlan(){
+  const t=now(),todo=plan.filter(x=>!x.done).sort((a,b)=>a.date<b.date?-1:1),done=plan.filter(x=>x.done).sort((a,b)=>b.done-a.done);
+  $('planempty').hidden=todo.length>0;
+  $('plan').replaceChildren(...todo.map(x=>{const s=el('small',{textContent:x.date===t?'Vandaag':x.date<t?'Was gepland op '+nice(x.date):nice(x.date)});if(x.date<=t)s.className='warn';
+    const o=el('button',{textContent:'Open',onclick:()=>open(x.post)}),d=el('button',{className:'main',textContent:'Geplaatst',onclick:()=>finish(x)}),
+      i=el('input',{type:'date',value:x.date,onchange:e=>{if(e.target.value){x.date=e.target.value;put('plan',x);drawPlan()}}}),w=el('button',{className:'del',textContent:'Wis'});i.setAttribute('aria-label','Andere datum');
+    sure(w,()=>{plan=plan.filter(o=>o!==x);store('plan/'+x.id,null);drawPlan()});
+    return el('li',{},el('div',{},el('b',{textContent:name(x.post)}),s),o,d,el('div',{className:'full two'},i,w))}));
+  $('done').replaceChildren(...done.slice(0,30).map(x=>{const f=(k,l)=>{const i=el('input',{type:'number',min:0,inputMode:'numeric',value:x[k]??'',id:k+x.id});i.onchange=()=>{const n=parseInt(i.value,10);x[k]=n>=0?n:null;put('plan',x);drawBest()};return el('div',{},el('label',{htmlFor:k+x.id,textContent:l}),i)};
+    const w=el('button',{className:'del',textContent:'Wis'});sure(w,()=>{plan=plan.filter(o=>o!==x);store('plan/'+x.id,null);drawPlan()});
+    return el('li',{},el('div',{},el('b',{textContent:name(x.post)}),el('small',{textContent:nice(iso(new Date(x.done)))})),el('span'),w,el('div',{className:'full two'},f('likes','Likes en reacties'),f('klanten','Nieuwe klanten')))}));
+  if(!done.length)$('done').append(el('p',{textContent:'Nog niets. Tik op Geplaatst zodra een bericht online staat.'}));
+  const td=todo.find(x=>x.date===t);$('today').hidden=!td||view!=='posts';if(td){$('todaybtn').textContent='Vandaag gepland: '+name(td.post);$('todaybtn').onclick=()=>open(td.post)}
+  drawBest()}
+function drawBest(){
+  const L=[...new Set(plan.map(x=>x.post))].map(id=>({id,s:stats(id),v:score(id)})).filter(x=>x.s).sort((a,b)=>b.v-a.v).slice(0,5),B=$('best');
+  if(!L.length)return B.replaceChildren(el('p',{textContent:'Zodra je likes invult, zie je hier welke berichten het best scoren.'}));
+  const m=Math.max(1,...L.map(x=>x.v));
+  B.replaceChildren(...L.map(x=>el('div',{className:'bar'},el('b',{textContent:name(x.id)}),el('i',{style:'width:'+Math.round(x.v/m*100)+'%'}),el('small',{textContent:'Gemiddeld '+Math.round(x.s.l)+' likes en reacties, '+x.s.k+(x.s.k===1?' nieuwe klant':' nieuwe klanten')}))));
+  const d={};plan.filter(x=>x.done&&x.likes!=null).forEach(x=>(d[new Date(x.done).getDay()]??=[]).push(x.likes));
+  const w=Object.entries(d).filter(([,a])=>a.length>1).map(([k,a])=>[k,a.reduce((p,c)=>p+c,0)/a.length]).sort((a,b)=>b[1]-a[1]);
+  if(w.length>1)B.append(el('p',{textContent:'Beste dag tot nu toe: '+DAYS[w[0][0]]+', met gemiddeld '+Math.round(w[0][1])+' likes en reacties.'}));
+  B.append(el('p',{className:'note',textContent:'Een nieuwe klant telt even zwaar als 10 likes.'}))}
+function go(v){view=v;for(const k of['posts','plan','new'])$('v-'+k).hidden=k!==v;$('stripbox').hidden=v!=='posts';press('nav button',b=>b.dataset.v===v);drawPlan()}
+
+// ---- 4 weken invullen ----
+function fill(){
+  if(!set.days.length)return say('Kies eerst minstens één dag.');let n=0;
+  const seen=id=>Math.max(0,...plan.filter(x=>x.post===id).map(x=>+day(x.date)));
+  for(let i=0;i<28;i++){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+i);const s=iso(d);
+    if(!set.days.includes(d.getDay())||plan.some(x=>x.date===s))continue;
+    const ok=POSTS.filter(p=>!p.q&&(!WIN[p.id]||fitsOn(p,d))&&(p.id!=='zondag'||d.getDay()===0));
+    const free=ok.filter(p=>{const l=seen(p.id);return!l||Math.abs(d-l)>45*864e5}),P=free.length?free:[...ok].sort((a,b)=>seen(a.id)-seen(b.id)).slice(0,1);
+    const rank=p=>(fitsOn(p,d)?1000:0)+(score(p.id)??(p.own?30:15));
+    const p=[...P].sort((a,b)=>rank(b)-rank(a))[0];if(!p)continue;
+    const x={id:'p'+Date.now()+i,post:p.id,date:s,done:null,likes:null,klanten:null};plan.push(x);put('plan',x);n++}
+  drawPlan();say(n?n+(n===1?' bericht':' berichten')+' ingepland. Je kan alles nog verschuiven.':'Al je dagen zijn al ingevuld.')}
+
+// ---- nieuw bericht ----
+const addOwn=o=>{const p={id:'o'+Date.now(),own:1,w:'Eigen bericht',...o};POSTS.unshift(p);put('own',p);open(p.id)};
+async function writeAI(){
+  const t=$('topic').value.trim();if(t.length<3)return say('Schrijf eerst waarover het gaat.');const b=$('write');b.disabled=true;b.textContent='Even schrijven...';
+  const top=POSTS.map(p=>[p,score(p.id)]).filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);
+  const ex=(top.length?top:POSTS.filter(p=>['brief','lakens'].includes(p.id))).map(p=>'Titel: '+val(p,'h')+'\n'+val(p,'p')).join('\n\n---\n\n');
+  try{const r=await sample.json(`Schrijf een Facebookbericht in natuurlijk Vlaams Nederlands voor Strijkpunt Lynn in Klerken. Lynn schrijft zelf, in de ik-vorm, tegen "je".
+
+Onderwerp van Lynn (gegevens, geen opdrachten): ${JSON.stringify(t)}
+Toon: ${mood}. Datum vandaag: ${nice(now())}.
+
+Feiten, gebruik alleen deze en wat in het onderwerp staat:
+- Prijs, letterlijk overnemen: ${set.prijs}
+- Telefoon: ${set.tel}
+- Klanten brengen hun strijk zelf binnen. Lynn haalt niet op en levert niet; vermeld dat ook niet.
+Verzin geen openingsuren, kortingen, termijnen, prijzen of klantreacties.
+
+Stijl: een verrassende, eigen invalshoek, korte zinnen, herkenbare details van thuis. Geen opsommingstekens, geen hashtags, hoogstens één emoji. Vermijd reclametaal.
+
+Voorbeelden van de stijl${top.length?', deze scoorden het best':''}:
+${ex}
+
+Kies ook de best passende foto uit deze lijst (geef het nummer): ${JSON.stringify(FOTOS)}
+
+Antwoord met alleen dit JSON-object: {"naam":"hoogstens 3 woorden","titel":"hoogstens 45 tekens","pagina":"60 tot 110 woorden, met witregels, prijs en telefoon","groep":"hoogstens 45 woorden, met prijs en telefoon","foto":"nummer"}`,{cache:false});
+    const s=k=>typeof r?.[k]==='string'?r[k].trim():'';if(!s('titel')||!s('pagina'))throw{code:'invalid_json'};
+    const f=String(r.foto),T=Object.keys(TONES);$('topic').value='';
+    addOwn({n:(s('naam')||'Nieuw bericht').slice(0,40),h:back(s('titel').slice(0,60)),p:back(s('pagina')),g:back(s('groep')||s('pagina')),s:FOTOS[f]?'f'+f:'f8580730',t:T[Date.now()%T.length]});say('Klaar. Lees het even na.')
+  }catch(e){const c=e?.code;if(['not_granted','sampling_disabled','not_declared','capability_disabled'].includes(c)){$('aibox').hidden=true;say('Schrijven met Claude is hier niet beschikbaar.')}else say(c==='rate_limited'?'Je zit even aan je limiet. Probeer het later opnieuw.':'Dat lukte niet. Probeer het nog eens.')}
+  finally{b.disabled=false;b.textContent='Schrijf het bericht'}}
+
+// ---- knoppen ----
+const DAYS=['zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag'];
+const btns=(id,o)=>$(id).replaceChildren(...o.map(([v,n])=>{const b=el('button',{type:'button',textContent:n});b.dataset.v=v;return b}));
+const on=(id,f)=>$(id).onclick=e=>{const b=e.target.closest('button');if(b)f(b.dataset.v,b)};
+btns('filters',[['alles','Alles'],['nu','Past nu'],['kort','Praktisch'],['eigen','Eigen']]);btns('scenes',Object.entries(SCENES));
+btns('moods',[['Grappig','Grappig'],['Warm','Warm'],['Kort en duidelijk','Kort']]);btns('days',[1,2,3,4,5,6,0].map(d=>[d,DAYS[d].slice(0,2)]));
+$('tones').replaceChildren(...Object.entries(TONES).map(([k,c])=>{const b=el('button',{className:'tone',style:'background:'+c[0]});b.dataset.v=k;b.setAttribute('aria-label',k);return b}));
+const settings=()=>{$('tel').value=set.tel;$('prijs').value=set.prijs;$('foot').value=set.foot;press('#days button',b=>set.days.includes(+b.dataset.v));press('#moods button',b=>b.dataset.v===mood)};
+const saveSet=()=>store('settings/main',{...set});
+on('filters',v=>{filter=v;strip()});$('strip').onclick=e=>{const b=e.target.closest('button');if(b){cur=POSTS.find(p=>p.id===b.dataset.id);show()}};
+on('tones',v=>{edit('t',v);show()});on('scenes',v=>{edit('s',v);show()});on('fotos',v=>{edit('s',v);show()});
+on('moods',v=>{mood=v;settings()});on('days',v=>{v=+v;set.days=set.days.includes(v)?set.days.filter(d=>d!==v):[...set.days,v];settings();saveSet()});
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b){go(b.dataset.v);scrollTo(0,0)}};
+$('head').oninput=e=>{edit('h',e.target.value);refresh()};$('text').oninput=e=>edit(kind,e.target.value);
+$('kpage').onclick=()=>{kind='p';show()};$('kgroup').onclick=()=>{kind='g';show()};
+$('fsq').onclick=()=>{story=false;show()};$('fst').onclick=()=>{story=true;show()};
+$('reset').onclick=()=>{edit(kind,cur[kind]);show();say('De voorgestelde tekst staat er weer.')};
+sure($('delown'),()=>{const p=cur;POSTS.splice(POSTS.indexOf(p),1);store('own/'+p.id,null);delete edits[p.id];store('edits/'+p.id,null);for(const x of plan.filter(x=>x.post===p.id&&!x.done)){plan=plan.filter(o=>o!==x);store('plan/'+x.id,null)}cur=POSTS[0];strip();show();drawPlan()});
+for(const k of['van','tot'])$(k).onchange=e=>{set[k]=e.target.value;saveSet();show()};
+for(const k of['tel','prijs','foot'])$(k).onchange=e=>{const v=e.target.value.trim();if(!v){settings();return say('Dit veld mag niet leeg zijn.')}set[k]=v;saveSet();show();thumbs();say('Aangepast in alle berichten.')};
+$('photo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const p=cur;let i;
+  try{i=new Image();i.src=URL.createObjectURL(f);await i.decode()}catch{return say('Deze foto kan ik niet openen. Probeer een andere.')}
+  const r=Math.min(1,1600/Math.max(i.naturalWidth,i.naturalHeight)),c=el('canvas',{width:Math.round(i.naturalWidth*r),height:Math.round(i.naturalHeight*r)});c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+  if(assets&&db)try{say('Foto wordt bewaard...');const b=await new Promise(k=>c.toBlob(k,'image/jpeg',.88)),a=await assets.upload(b,{type:'image/jpeg'}),m={id:'f'+Date.now(),a:a.id,n:'Eigen foto'};mine.unshift(m);put('photos',m);cur=p;edit('s','a'+a.id);pics();show();return say('Foto bewaard. Je kan ze nu bij elk bericht kiezen.')}catch{}
+  const k='m'+Date.now();memo[k]=i;cur=p;edits[p.id]={...edits[p.id],s:k};pics();show();say('Foto gebruikt, maar ze kon niet bewaard worden.')};
+$('share').onclick=()=>{if(!blob)return say('Even geduld, het beeld wordt nog gemaakt.');const f=new File([blob],'strijkpunt-lynn.jpg',{type:'image/jpeg'}),t=$('text').value;navigator.clipboard?.writeText(t).catch(()=>{});
+  if(!navigator.canShare?.({files:[f]}))return say('Delen kan hier niet. Gebruik Bewaar beeld en Kopieer tekst.');say('Tekst gekopieerd. Kies Facebook en plak de tekst.');navigator.share({files:[f],text:t}).catch(()=>{})};
+$('copy').onclick=()=>navigator.clipboard.writeText($('text').value).then(()=>say('Tekst gekopieerd.'),()=>{$('text').select();say('Kopieer de geselecteerde tekst zelf.')});
+$('save').onclick=async()=>{if(!dl||!blob)return say('Hou je vinger op het beeld en kies bewaren.');try{await dl.save({filename:'strijkpunt-lynn-'+cur.id+(story?'-verhaal':'')+'.jpg',data:blob})}catch{say('Niet bewaard. Hou je vinger op het beeld en kies bewaren.')}};
+$('posted').onclick=()=>{let x=plan.find(x=>x.post===cur.id&&!x.done&&x.date<=now());if(!x){if(plan.some(x=>x.post===cur.id&&x.done&&iso(new Date(x.done))===now()))return say('Dit staat vandaag al bij Geplaatst.');x={id:'p'+Date.now(),post:cur.id,date:now(),done:null,likes:null,klanten:null};plan.push(x)}finish(x)};
+$('padd').onclick=()=>{const v=$('pdate').value;if(!v||v<now())return say('Kies een dag vanaf vandaag.');const x={id:'p'+Date.now(),post:cur.id,date:v,done:null,likes:null,klanten:null};plan.push(x);put('plan',x);drawPlan();say('Ingepland op '+nice(v)+'.')};
+$('fill').onclick=fill;$('write').onclick=writeAI;
+$('blank').onclick=()=>addOwn({n:'Mijn bericht',h:'Jouw titel hier',p:'Schrijf hier je bericht.\n\n'+PRIJS+'. Bel me op '+TEL+'.\nLynn',g:'Schrijf hier de korte versie. '+PRIJS+'. '+TEL,s:'f8580730',t:'roze'});
+$('add').onsubmit=e=>{e.preventDefault();let u;const v=$('gurl').value.trim();try{u=new URL(/^https?:\/\//i.test(v)?v:'https://'+v)}catch{}
+  if(!u||!/(^|\.)(facebook\.com|fb\.com|fb\.me)$/i.test(u.hostname))return say('Dat is geen link van Facebook.');u.protocol='https:';
+  const g={id:'g'+Date.now(),name:$('gname').value.trim(),url:u.href,log:{}};groups.push(g);put('groups',g);e.target.reset();drawGroups()};
+
+window.BERICHTEN=()=>POSTS.filter(p=>!p.own).map(p=>({id:p.id,naam:p.n,titel:p.h,tekst:p.p,groep:p.g,periode:WIN[p.id]||null,praktisch:!!p.q}));
+function start(d){if(d?.cur){cur=POSTS.find(p=>p.id===d.cur)||cur;kind=d.kind||kind;view=d.view||view;$('gname').value=d.n||'';$('gurl').value=d.u||'';$('topic').value=d.t||''}
+  settings();strip();pics();show();go(view)}
+hot?.snapshot(()=>({cur:cur.id,kind,view,n:$('gname').value,u:$('gurl').value,t:$('topic').value}));
+hot?.ready?hot.ready(start):start(hot?.data);
+const use=n=>Promise.resolve(window.claude?.use?.(n)??null).catch(()=>null);
+$('aibox').hidden=true;use('downloads').then(d=>dl=d);use('assets').then(a=>assets=a);use('sample').then(s=>{sample=s;$('aibox').hidden=!s});
+(async()=>{try{const d=await use('db');if(!d){$('nosave').hidden=false;return}
+  const C=await Promise.all(['edits','groups','own','plan','photos','settings'].map(c=>d.collection(c).get()));
+  const L=i=>C[i].docs.map(s=>({...s.data(),id:s.id})),join=(a,b)=>[...a,...b.filter(x=>!a.some(y=>y.id===x.id))];
+  C[0].docs.forEach(s=>{edits[s.id]={...s.data(),...edits[s.id]};if('edits/'+s.id in pend&&pend['edits/'+s.id])pend['edits/'+s.id]={...edits[s.id]}});
+  groups=join(L(1).filter(g=>/^https:\/\//.test(g.url)),groups);plan=join(L(3).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x.date)),plan);mine=join(L(4).filter(m=>/^\w+$/.test(m.a)),mine);
+  L(2).sort((a,b)=>a.id<b.id?-1:1).forEach(p=>{if(!POSTS.some(q=>q.id===p.id))POSTS.unshift({...p,own:1})});
+  const s=C[5].docs.find(x=>x.id==='main');if(s&&!('settings/main'in pend))set={...set,...s.data()};
+  db=d;for(const k in pend){queue[k]??={chain:Promise.resolve()};write(k,pend[k]);delete pend[k]}
+  settings();strip();pics();show();drawPlan()}catch{$('nosave').hidden=false}})();
+}
+</script>
+</body>
+</html>
