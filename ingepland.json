@@ -1,1 +1,28 @@
-{"ingepland":[]}
+{
+  "ingepland": [
+    {
+      "id": "nieuwjaar",
+      "datum": "2027-01-03",
+      "buffer": "6b3662e96fcef7f14c919947",
+      "concept": true
+    },
+    {
+      "id": "kennis",
+      "datum": "2027-01-05",
+      "buffer": "6b3662ea1ce30ac4b7813129",
+      "concept": true
+    },
+    {
+      "id": "brief",
+      "datum": "2027-01-10",
+      "buffer": "6b3662ea2d966fc1e338a41e",
+      "concept": true
+    },
+    {
+      "id": "cheque",
+      "datum": "2027-01-12",
+      "buffer": "6b3662eae2ea5b4836533075",
+      "concept": true
+    }
+  ]
+}
