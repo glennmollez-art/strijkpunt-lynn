@@ -15,9 +15,9 @@ Je hebt een gratis GitHub-account nodig en de Facebookpagina moet in Buffer geko
 3. Ga naar **Actions > Berichten inplannen > Run workflow**.
 4. Een groen vinkje betekent dat het gelukt is. Bekijk de concepten in Buffer.
 
-Staan tekst, beeld en datum goed? Open dan `instellingen.json` in GitHub, zet `"alsConcept": true` op `false` en bewaar. Vanaf dan plaatst Buffer nieuwe berichten zelf. De eerste concepten plan je nog met de hand in Buffer.
+Er komt elke zondag om 19 uur een bericht, en op feestdagen op de dag zelf. Dat gaat vanzelf. Wil je alles eerst nakijken in Buffer? Zet dan in `instellingen.json` `"alsConcept"` op `true`.
 
-De planner draait elke maandagvoormiddag en vult telkens twee weken aan.
+De planner draait elke maandagvoormiddag en vult telkens vier weken vooruit aan. In de app zie je de lijst bij **Planning**.
 
 ## Instellingen (`instellingen.json`)
 - `dagen` en `uur`: wanneer er een bericht komt, in Belgische tijd.

@@ -28,7 +28,8 @@
       "id": "oudjaar",
       "datum": "2026-12-31",
       "buffer": "6b3664650ddb17bb3e75ce05",
-      "concept": false
+      "concept": false,
+      "uur": "18:00"
     }
   ]
 }

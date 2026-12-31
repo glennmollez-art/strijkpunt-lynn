@@ -1,8 +1,12 @@
 {
-  "alsConcept": true,
-  "dagen": ["dinsdag", "zondag"],
+  "alsConcept": false,
+  "dagen": [
+    "zondag"
+  ],
   "uur": "19:00",
-  "dagenVooruit": 14,
-  "overslaan": ["oudjaar"],
+  "dagenVooruit": 28,
+  "overslaan": [
+    "oudjaar"
+  ],
   "paginaNaam": "Strijkpunt Lynn Klerken"
 }
