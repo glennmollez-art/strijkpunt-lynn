@@ -189,6 +189,18 @@ const SCENES={stapel:'Gevouwen was',hemden:'Hemden',mand:'Strijkmand',ijzer:'Str
 // maanden: wanneer een bericht past; leeg = het hele jaar
 const PRIJS='1 dienstencheque per uur, plus € 1,50 administratiekost per cheque';
 const POSTS=[
+{id:'oudjaar',n:'Oudejaarsavond',m:[],w:'31 december',l:'vol',groet:1,s:'f6405806',t:'lila',h:'Nog één nacht en 2026 is gestreken',
+p:`Nog even en we klinken op 2027.
+
+Trek dat glinsterende kleedje aan, of dat hemd met die ene kreuk die niemand ziet. Dans, neem nog een hapje en laat de strijkplank vanavond gewoon in de kast staan.
+
+Dikke merci aan iedereen die dit jaar een strijkmand kwam brengen. Ik wens jullie een gezond en warm 2027, met veel liefde en zo weinig mogelijk kreuken. 🥂
+
+Waar klink jij vanavond op?
+
+Lynn
+Strijkpunt Lynn in Klerken`,
+g:`Nog één nacht en 2026 is gestreken! Ik wens iedereen een gezond en warm 2027, met zo weinig mogelijk kreuken. 🥂 Groetjes, Lynn van Strijkpunt Lynn in Klerken`},
 {id:'nieuwjaar',n:'Goed voornemen',m:[12,1],w:'Rond nieuwjaar',s:'f4959880',t:'lila',h:'Goed voornemen: nooit meer strijken',
 p:`Meer sporten? Tegen 10 januari vergeten.
 Minder snoepen? Er liggen nog pralines.
@@ -357,7 +369,7 @@ ${PRIJS}. ${TEL}
 Wat is het oudste stuk in jouw mand?`,
 g:`Wat ligt er bij jou al het langst onderaan de strijkmand? Breng het eens binnen, dan kan je het weer dragen. Strijkpunt Lynn in Klerken, ${PRIJS}. ${TEL}`}];
 
-const FOTOS={4959880:'Wasmand in de armen',4959868:'Witte was in een mand',8580730:'Rieten mand met kledij',11309673:'Mand met handdoeken',31902663:'Witte lakens',4210372:'Handdoeken op een krukje',4440574:'Stapel gevouwen kledij',27949558:'Gevouwen linnen met heide',30982829:'Roze linnen',17315934:'Linnen hemden',4153098:'Blouses in roze tinten',41465614:'Hemden op kapstokken',5202801:'Strijken op een roze plank',9462648:'Wit hemd strijken',28576632:'Strijkijzer en wit hemd'};
+const FOTOS={6405806:'Glazen met bubbels',5716424:'Feest met confetti',4959880:'Wasmand in de armen',4959868:'Witte was in een mand',8580730:'Rieten mand met kledij',11309673:'Mand met handdoeken',31902663:'Witte lakens',4210372:'Handdoeken op een krukje',4440574:'Stapel gevouwen kledij',27949558:'Gevouwen linnen met heide',30982829:'Roze linnen',17315934:'Linnen hemden',4153098:'Blouses in roze tinten',41465614:'Hemden op kapstokken',5202801:'Strijken op een roze plank',9462648:'Wit hemd strijken',28576632:'Strijkijzer en wit hemd'};
 // ---- tekeningen, licht van links ----
 const shirt=(x,c,d)=>`<g transform="translate(${x} 96)"><path d="M0 4V-18C0-32 20-30 18-46C16-60-6-60-8-46" fill="none" stroke="#7b5b4a" stroke-width="6" stroke-linecap="round"/><path d="M-40 0C-62 8-96 20-108 40L-124 250L-88 256L-78 120L-80 322Q0 336 80 322L78 120L88 256L124 250L108 40C96 20 62 8 40 0Q0 26-40 0Z" fill="${c}"/><path d="M40 0C62 8 96 20 108 40L124 250L88 256L78 120L80 322Q56 328 30 330C44 230 40 110 22 14Z" fill="${d}" opacity=".45"/><path d="M-78 120L-72 70M78 120L72 70M0 30V331" stroke="${d}" stroke-width="3" fill="none"/><path d="M-42 0L-14 46L0 20L14 46L42 0Q0 22-42 0Z" fill="#fff" stroke="${d}" stroke-width="3" stroke-linejoin="round"/>${[70,120,170,220,270].map(y=>`<circle cx="9" cy="${y}" r="4.5" fill="${d}"/>`).join('')}</g>`;
 const fold=(x,y,w,h,c,d)=>`<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h/2}" fill="${c}"/><path d="M${x+h/2} ${y+h}H${x+w-h/2}a${h/2} ${h/2} 0 0 0 ${h/2}-${h/2}H${x+h*.2}Q${x+h*.2} ${y+h} ${x+h/2} ${y+h}Z" fill="${d}" opacity=".3"/><path d="M${x+w-h*.2} ${y+h/2}H${x+h*.62}a${h*.12} ${h*.12} 0 0 1 0-${h*.24}" fill="none" stroke="${d}" stroke-width="4" stroke-linecap="round"/></g>`;
@@ -397,7 +409,7 @@ Bellen kan op ${TEL}. Tot binnenkort!
 Lynn`,
 g:`Strijkpunt Lynn in Klerken is dicht van {VAN} tot en met {TOT}. Nog strijk voor die tijd? Bel me op ${TEL}.`});
 // periode per bericht als maand*100+dag, van en tot
-const WIN={nieuwjaar:[1227,115],lente:[401,520],mama:[425,510],zomer:[701,831],school:[820,910],herfst:[1001,1130],kerst:[1205,1224]};
+const WIN={oudjaar:[1230,1231],nieuwjaar:[1227,115],lente:[401,520],mama:[425,510],zomer:[701,831],school:[820,910],herfst:[1001,1130],kerst:[1205,1224]};
 const fitsOn=(p,d)=>{const w=WIN[p.id];if(!w)return false;const x=(d.getMonth()+1)*100+d.getDate();return w[0]<=w[1]?x>=w[0]&&x<=w[1]:x>=w[0]||x<=w[1]};
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const day=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
@@ -429,6 +441,7 @@ async function paint(cv,p,size,tall){
   if(/^f\d+$/.test(s)&&FOTOS[s.slice(1)])ph=await foto(s.slice(1)).catch(()=>null);
   else if(memo[s])ph=memo[s];
   else if(/^a\w+$/.test(s))ph=await own(s.slice(1)).catch(()=>null);
+  const lay=ph&&p.l==='vol'?'vol':p.l==='tekst'?'tekst':'';if(lay){await fonts;return bold(cv,p,size,tall,lay==='vol'?ph:null,c)}
   const im=ph?null:await art(SCENES[s]?s:'stapel',TONES[t]?t:'roze');await fonts;
   const H=tall?1920:1080,off=tall?190:0,top=off+(tall?400:ph?320:400),bot=tall?1500:940;
   cv.width=size;cv.height=size*H/1080;const x=cv.getContext('2d');x.scale(size/1080,size/1080);
@@ -446,6 +459,19 @@ async function paint(cv,p,size,tall){
   else{x.font='40px "Young Serif",Georgia,serif';x.fillText('Strijkpunt Lynn, Klerken',70,b+49,540);x.font='600 26px Figtree,sans-serif';foot.forEach((l,i)=>x.fillText(l,70,b+87+i*33,540));
     x.textAlign='right';x.font='700 56px Figtree,sans-serif';x.fillText(set.tel,1010,b+89,400);x.textAlign='left'}
 }
+// opvallende stijl: foto over het hele beeld, of alleen grote letters
+function bold(cv,p,size,tall,ph,c){
+  const H=tall?1920:1080,off=tall?190:0,end=H-(tall?330:0);cv.width=size;cv.height=size*H/1080;const x=cv.getContext('2d');x.scale(size/1080,size/1080);
+  x.fillStyle=c[1];x.fillRect(0,0,1080,H);
+  if(ph){const r=Math.max(1080/ph.width,H/ph.height),w=1080/r,h=H/r;x.drawImage(ph,(ph.width-w)/2,(ph.height-h)/2,w,h,0,0,1080,H);
+    let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(48,18,44,.58)');g.addColorStop(.5,'rgba(48,18,44,.26)');g.addColorStop(.72,'rgba(48,18,44,.12)');g.addColorStop(1,'rgba(48,18,44,.88)');x.fillStyle=g;x.fillRect(0,0,1080,H)}
+  let fs=ph?150:190,lines;const area=end-off-(ph?420:300);
+  for(;;fs-=4){x.font=fs+'px "Young Serif",Georgia,serif';lines=[];let l='';for(const w of val(p,'h').trim().split(/[ \t\n]+/)){const n=l?l+' '+w:w;if(l&&x.measureText(n).width>940){lines.push(l);l=w}else l=n}
+    lines.push(l);if(fs<=48||lines.length*fs*1.04<=area&&lines.every(l=>x.measureText(l).width<=940))break}
+  x.fillStyle=ph?'#fff':c[0];let y=off+70+fs*.8;for(const l of lines){x.fillText(l,70,y);y+=fs*1.04}
+  const b=end-150;x.fillStyle='#fff';x.fillRect(70,b,940,3);x.font='42px "Young Serif",Georgia,serif';x.fillText('Strijkpunt Lynn, Klerken',70,b+62,520);
+  if(!p.groet){x.font='600 25px Figtree,sans-serif';x.fillText(set.foot.replace('\n',' '),70,b+104,600)}
+  x.textAlign='right';x.font='700 50px Figtree,sans-serif';x.fillText(set.tel,1010,b+66,380);x.textAlign='left'}
 async function refresh(){const id=++run,p=cur,cv=document.createElement('canvas');blob=null;await paint(cv,p,1080,story);if(id!==run)return;
   $('pic').src=cv.toDataURL('image/jpeg',.93);$('pic').alt='Beeld bij het bericht: '+val(p,'h');cv.toBlob(b=>{if(id===run)blob=b},'image/jpeg',.93);paint($('c-'+p.id),p,264)}
 const thumbs=()=>POSTS.forEach(p=>paint($('c-'+p.id),p,264));

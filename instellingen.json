@@ -3,6 +3,6 @@
   "dagen": ["dinsdag", "zondag"],
   "uur": "19:00",
   "dagenVooruit": 14,
-  "overslaan": [],
+  "overslaan": ["oudjaar"],
   "paginaNaam": "Strijkpunt Lynn Klerken"
 }

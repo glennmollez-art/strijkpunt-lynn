@@ -1,5 +1,17 @@
 [
   {
+    "id": "oudjaar",
+    "naam": "Oudejaarsavond",
+    "titel": "Nog één nacht en 2026 is gestreken",
+    "tekst": "Nog even en we klinken op 2027.\n\nTrek dat glinsterende kleedje aan, of dat hemd met die ene kreuk die niemand ziet. Dans, neem nog een hapje en laat de strijkplank vanavond gewoon in de kast staan.\n\nDikke merci aan iedereen die dit jaar een strijkmand kwam brengen. Ik wens jullie een gezond en warm 2027, met veel liefde en zo weinig mogelijk kreuken. 🥂\n\nWaar klink jij vanavond op?\n\nLynn\nStrijkpunt Lynn in Klerken",
+    "groep": "Nog één nacht en 2026 is gestreken! Ik wens iedereen een gezond en warm 2027, met zo weinig mogelijk kreuken. 🥂 Groetjes, Lynn van Strijkpunt Lynn in Klerken",
+    "periode": [
+      1230,
+      1231
+    ],
+    "praktisch": false
+  },
+  {
     "id": "nieuwjaar",
     "naam": "Goed voornemen",
     "titel": "Goed voornemen: nooit meer strijken",

@@ -20,14 +20,20 @@ let kanaal;for(const o of org){const c=(await buffer(`query{channels(input:{orga
 if(!kanaal)throw new Error(`De pagina "${inst.paginaNaam}" is niet gekoppeld in Buffer.`);
 
 let fout=null;
+async function plaats(p,datum,op,concept){
+  const r=(await buffer(`mutation{createPost(input:{text:${S(p.tekst)},channelId:${S(kanaal.id)},schedulingType:automatic,mode:customScheduled,dueAt:${S(op.toISOString())},saveToDraft:${!!concept},metadata:{facebook:{type:post}},assets:[{image:{url:${S(SITE+'/beelden/'+p.id+'.jpg')}}}]}){... on PostActionSuccess{post{id}} ... on MutationError{message}}}`)).createPost;
+  if(!r.post)throw new Error(r.message);
+  log.ingepland.push({id:p.id,datum,buffer:r.post.id,concept:!!concept});await writeFile(new URL('ingepland.json',import.meta.url),S(log,null,2)+'\n');console.log(`${datum}: ${p.naam}${concept?' (concept)':''}`)}
+// eenmalige berichten uit extra.json, op een vaste dag en zonder concept
+for(const e of await lees('extra.json').catch(()=>[])){
+  const p=alle.find(p=>p.id===e.id);if(!p||e.datum<vandaag||log.ingepland.some(x=>x.id===e.id&&x.datum===e.datum))continue;
+  await plaats(p,e.datum,new Date(Math.max(utc(e.datum,e.uur),Date.now()+3e5)),false)}
 for(let i=0;i<inst.dagenVooruit;i++){
   const d=new Date(vandaag+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+i);const datum=d.toISOString().slice(0,10),op=utc(datum,inst.uur);
   if(!inst.dagen.includes(DAG[d.getUTCDay()])||op<Date.now()+6e5||log.ingepland.some(x=>x.datum===datum))continue;
   const kan=alle.filter(p=>!p.praktisch&&!inst.overslaan.includes(p.id)&&past(p,d)&&(p.id!=='zondag'||d.getUTCDay()===0));
   // seizoen eerst, daarna wat het langst geleden is
   const p=kan.sort((a,b)=>{const v=x=>!laatst(x.id)||d-laatst(x.id)>45*864e5;return v(b)-v(a)||!!b.periode-!!a.periode||laatst(a.id)-laatst(b.id)})[0];if(!p)continue;
-  try{const r=(await buffer(`mutation{createPost(input:{text:${S(p.tekst)},channelId:${S(kanaal.id)},schedulingType:automatic,mode:customScheduled,dueAt:${S(op.toISOString())},saveToDraft:${!!inst.alsConcept},metadata:{facebook:{type:post}},assets:[{image:{url:${S(SITE+'/beelden/'+p.id+'.jpg')}}}]}){... on PostActionSuccess{post{id}} ... on MutationError{message}}}`)).createPost;
-    if(!r.post)throw new Error(r.message);
-    log.ingepland.push({id:p.id,datum,buffer:r.post.id,concept:!!inst.alsConcept});await writeFile(new URL('ingepland.json',import.meta.url),S(log,null,2)+'\n');console.log(`${datum}: ${p.naam}${inst.alsConcept?' (concept)':''}`)}
+  try{await plaats(p,datum,op,inst.alsConcept)}
   catch(e){fout=e;break}}
 if(fout)throw fout;console.log('Klaar.');
