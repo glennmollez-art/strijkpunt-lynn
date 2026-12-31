@@ -23,6 +23,12 @@
       "datum": "2027-01-12",
       "buffer": "6b3662eae2ea5b4836533075",
       "concept": true
+    },
+    {
+      "id": "oudjaar",
+      "datum": "2026-12-31",
+      "buffer": "6b3664650ddb17bb3e75ce05",
+      "concept": false
     }
   ]
 }
