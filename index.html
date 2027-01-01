@@ -82,6 +82,7 @@ button:hover:not(:disabled),.btn:hover{filter:brightness(.94)}
 #groups .full{display:flex;flex-wrap:wrap;gap:8px}
 .badge-note{border-left:3px solid var(--plum);padding-left:12px}
 @media(max-width:420px){.list li{grid-template-columns:1fr auto}.list li>div:first-child{grid-column:1/-1}.two{gap:8px}.two button,.two .btn{padding-inline:7px}.sec{padding:14px}#auto li>div:first-child,#groups li>div:first-child{grid-column:auto}}
+.two>*{min-width:0}input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;min-height:48px;text-align:left}input[type=date]::-webkit-date-and-time-value{text-align:left}
 @media(min-width:860px){nav{left:50%;transform:translateX(-50%);width:min(720px,100%);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;box-shadow:0 -4px 24px #46293a13}}
 @media(min-width:860px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px}}
 </style>
@@ -899,7 +900,7 @@ Promise.allSettled([json('instellingen.json'),json('ingepland.json')]).then(([a,
   $('autoleeg').textContent='Er staat nu niets klaar. Elke maandag wordt de planning aangevuld.';$('autoleeg').hidden=!!L.length;
 });
 
-function start(d){$('pdate').min=now();if(d?.cur){cur=POSTS.find(p=>p.id===d.cur)||cur;kind=d.kind||kind;view=d.view||view;$('gname').value=d.n||'';$('gurl').value=d.u||'';$('topic').value=d.t||''}
+function start(d){$('pdate').min=now();$('pdate').value||=now();if(d?.cur){cur=POSTS.find(p=>p.id===d.cur)||cur;kind=d.kind||kind;view=d.view||view;$('gname').value=d.n||'';$('gurl').value=d.u||'';$('topic').value=d.t||''}
   settings();strip();pics();show();go(view)}
 hot?.snapshot(()=>({cur:cur.id,kind,view,n:$('gname').value,u:$('gurl').value,t:$('topic').value}));
 hot?.ready?hot.ready(start):start(hot?.data);
