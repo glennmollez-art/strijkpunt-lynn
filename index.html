@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icoon.png"><meta name="theme-color" content="#efd3cd">
 <style>
-@font-face{font-family:'Young Serif';src:url(fonts/ys.woff2)}@font-face{font-family:Figtree;font-weight:400;src:url(fonts/f400.woff2)}@font-face{font-family:Figtree;font-weight:600;src:url(fonts/f600.woff2)}@font-face{font-family:Figtree;font-weight:700;src:url(fonts/f700.woff2)}
+@font-face{font-family:'Young Serif';font-display:swap;src:url(fonts/ys.woff2)}@font-face{font-family:Figtree;font-display:swap;font-weight:400;src:url(fonts/f400.woff2)}@font-face{font-family:Figtree;font-display:swap;font-weight:600;src:url(fonts/f600.woff2)}@font-face{font-family:Figtree;font-display:swap;font-weight:700;src:url(fonts/f700.woff2)}
 :root{--rose:#efd3cd;--linen:#fffaf6;--ink:#46293a;--soft:#6f5162;--plum:#8a3f5c;--line:#dcbfba}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;color-scheme:light;background:var(--linen);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
@@ -39,8 +39,8 @@ label{font-weight:700;display:block;margin-bottom:6px}
 <header class="top"><div class="wrap">
 <h1>Strijkpunt Lynn</h1>
 <p>Kies een bericht, pas het aan als je wil en zet het op Facebook.</p>
-<div id="stripbox"><div class="row" id="filters" role="group" aria-label="Soort bericht" style="margin-top:14px"></div>
-<div id="strip" aria-label="Voorgestelde berichten"></div></div>
+<div id="stripbox"><input id="search" type="search" aria-label="Zoek in de berichten" placeholder="Zoek op titel of onderwerp..."><div class="row" id="filters" role="group" aria-label="Soort bericht" style="margin-top:14px"></div>
+<p id="count" class="note" aria-live="polite"></p><div id="strip" aria-label="Voorgestelde berichten"></div></div>
 </div></header>
 <style>
 .cols{display:grid;gap:30px;padding-block:24px 48px}
@@ -69,20 +69,33 @@ summary{min-height:44px;padding:9px 0;color:var(--plum);font-weight:700;cursor:p
 nav{position:fixed;inset:auto 0 0;background:#fff;border-top:1.5px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);z-index:4;padding-bottom:6px}
 nav button{border:0;border-radius:0;min-height:60px;color:var(--soft)}
 nav [aria-pressed=true]{color:var(--plum);box-shadow:inset 0 4px var(--plum)}
-body{padding-bottom:72px}
+body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+nav{padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+button:disabled{opacity:.55;cursor:not-allowed}
+button:hover:not(:disabled),.btn:hover{filter:brightness(.94)}
+#search{max-width:440px;margin-top:12px}
+#stripbox .note{margin-top:8px}
+#pic{aspect-ratio:1;object-fit:contain;box-shadow:0 6px 24px #46293a12}
+#pic.story{aspect-ratio:9/16;max-height:76vh}
+#selected{margin-bottom:10px;font-size:15px;color:var(--soft);font-weight:600}
+.sec{padding:18px;border:1px solid var(--line);border-radius:18px;background:#fffdfb}
+#groups .full{display:flex;flex-wrap:wrap;gap:8px}
+.badge-note{border-left:3px solid var(--plum);padding-left:12px}
+@media(max-width:420px){.list li{grid-template-columns:1fr auto}.list li>div:first-child{grid-column:1/-1}.two{gap:8px}.two button,.two .btn{padding-inline:7px}.sec{padding:14px}#auto li>div:first-child,#groups li>div:first-child{grid-column:auto}}
+@media(min-width:860px){nav{left:50%;transform:translateX(-50%);width:min(720px,100%);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;box-shadow:0 -4px 24px #46293a13}}
 @media(min-width:860px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px}}
 </style>
 <div id="today" class="wrap" hidden style="padding-top:20px"><button class="main" id="todaybtn" style="width:100%"></button></div>
 <main class="wrap cols" id="v-posts">
 <div>
 <div class="row" role="group" aria-label="Formaat" style="margin-bottom:12px"><button id="fsq">Bericht</button><button id="fst">Verhaal of status</button></div>
-<img id="pic" alt="">
+<p id="selected"></p><img id="pic" alt="Voorbeeld wordt geladen">
 <div class="look">
 <div><label for="head">Titel op het beeld</label><input id="head" maxlength="60"></div>
 <div class="two" id="verlof" hidden><div><label for="van">Dicht vanaf</label><input id="van" type="date"></div><div><label for="tot">Tot en met</label><input id="tot" type="date"></div></div>
 <div class="row" id="tones" role="group" aria-label="Kleur"></div>
 <div><b>Foto</b><div id="fotos" class="fotos" role="group" aria-label="Foto kiezen"></div></div>
-<div class="row"><label class="btn" for="photo" style="margin:0">Eigen foto toevoegen</label><input id="photo" type="file" accept="image/*" hidden></div>
+<div class="row"><button id="pickphoto" type="button">Eigen foto toevoegen</button><input id="photo" type="file" accept="image/*" hidden></div>
 <details><summary>Liever een tekening</summary><div class="row" id="scenes" role="group" aria-label="Tekening"></div></details>
 </div>
 </div>
@@ -103,7 +116,7 @@ body{padding-bottom:72px}
 </section>
 <section class="sec">
 <h2>In groepen zetten</h2>
-<p class="note">Bewaar eerst het beeld. Tik dan bij een groep op Plaats: de groepstekst wordt gekopieerd en de groep gaat open.</p>
+<p class="note">Bewaar eerst het beeld. Open een groep om de groepstekst te kopiëren en plak het bericht op Facebook. Bevestig pas daarna met Geplaatst.</p>
 <ul id="groups" class="list"></ul>
 <p id="empty">Nog geen groepen. Voeg hieronder de eerste toe, bijvoorbeeld een groep van je dorp.</p>
 <form id="add" class="box">
@@ -119,8 +132,10 @@ body{padding-bottom:72px}
 <div class="stack">
 <section class="sec">
 <h2>Gaat vanzelf online</h2>
-<p class="note">Elke zondag om 19 uur, en op feestdagen. Dit komt vanzelf op de Facebookpagina, je hoeft niets te doen.</p>
-<ul id="auto" class="list"></ul><p id="autoleeg" hidden>De lijst kan nu niet geladen worden.</p>
+<p id="autoinfo" class="note">De automatische planning wordt geladen.</p>
+<ul id="auto" class="list"></ul><p id="autoleeg" role="status" hidden></p>
+<p class="note badge-note">Pas je hier een tekst aan, dan verandert dat niets aan wat al gepland staat. Dat doe je in Buffer.</p>
+<a class="btn" href="https://publish.buffer.com/" target="_blank" rel="noopener noreferrer">Open Buffer</a>
 <h2>Zelf plannen</h2>
 <p class="note">Handig voor de groepen, want daar moet je zelf posten.</p>
 <ul id="plan" class="list"></ul>
@@ -151,12 +166,12 @@ body{padding-bottom:72px}
 </div>
 <p class="note">Claude schrijft de titel, beide teksten en kiest een foto. Lees altijd na voor je het plaatst.</p>
 </section>
-<section class="sec"><h2>Zelf schrijven</h2><button id="blank">Begin met een leeg bericht</button></section>
+<section class="sec"><h2>Zelf schrijven</h2><p class="note">Maak een eigen bericht met een titel, foto en een versie voor je pagina en groepen.</p><button class="main" id="blank">Begin met een leeg bericht</button></section>
 </div>
 <div class="stack">
 <section class="sec">
 <h2>Gegevens</h2>
-<p class="note">Pas je hier iets aan, dan verandert het in alle berichten.</p>
+<p class="note">Wijzigingen gelden voor de tekst en nieuwe beelden op dit toestel, niet voor de vaste JPG-beelden of automatische Buffer-planning.</p>
 <div><label for="tel">Telefoon</label><input id="tel" maxlength="24"></div>
 <div><label for="prijs">Prijs in de tekst</label><input id="prijs" maxlength="140"></div>
 <div><label for="foot">Prijs op het beeld, twee regels</label><textarea id="foot" style="min-height:80px" maxlength="90"></textarea></div>
@@ -175,14 +190,14 @@ body{padding-bottom:72px}
 // Bewaart alles op dit toestel: gegevens in localStorage, eigen foto's in IndexedDB.
 const URLS={},BLOBS={};
 {const K='strijk/';let idb;
-const open=new Promise((ok,no)=>{const r=indexedDB.open('strijkpunt',1);r.onupgradeneeded=()=>r.result.createObjectStore('fotos');r.onsuccess=()=>ok(idb=r.result);r.onerror=()=>no(r.error)});
+const open=new Promise((ok,no)=>{const r=indexedDB.open('strijkpunt',1);r.onupgradeneeded=()=>r.result.createObjectStore('fotos');r.onsuccess=()=>ok(idb=r.result);r.onerror=()=>no(r.error);r.onblocked=()=>no(new Error('Foto-opslag geblokkeerd'))});
 const tx=(m,f)=>open.then(d=>new Promise((ok,no)=>{const t=d.transaction('fotos',m),r=f(t.objectStore('fotos'));t.oncomplete=()=>ok(r?.result);t.onerror=()=>no(t.error)}));
-const keep=(id,b)=>{BLOBS[id]=b;URLS[id]=URL.createObjectURL(b)};
+const keep=(id,b)=>{if(URLS[id])URL.revokeObjectURL(URLS[id]);BLOBS[id]=b;URLS[id]=URL.createObjectURL(b)};
 const load=(async()=>{try{const k=await tx('readonly',s=>s.getAllKeys()),v=await tx('readonly',s=>s.getAll());k.forEach((id,i)=>keep(id,new Blob([v[i].b],{type:v[i].t})))}catch{}})();
 const db={doc:p=>({set:async d=>localStorage.setItem(K+p,JSON.stringify(d)),delete:async()=>localStorage.removeItem(K+p)}),
-collection:c=>({get:async()=>({docs:Object.keys(localStorage).filter(k=>k.startsWith(K+c+'/')).map(k=>({id:k.slice((K+c+'/').length),data:()=>JSON.parse(localStorage.getItem(k))}))})})};
-const assets={upload:async b=>{const id='x'+Date.now(),a=await b.arrayBuffer();await tx('readwrite',s=>s.put({b:a,t:b.type},id));keep(id,b);return{id}},delete:async id=>{await tx('readwrite',s=>s.delete(id))}};
-const downloads={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click()}};
+collection:c=>({get:async()=>({docs:Object.keys(localStorage).filter(k=>k.startsWith(K+c+'/')).flatMap(k=>{try{const data=JSON.parse(localStorage.getItem(k));return data&&typeof data==='object'?[{id:k.slice((K+c+'/').length),data:()=>data}]:[]}catch{return[]}})})})};
+const assets={upload:async b=>{const id='x'+Date.now()+Math.random().toString(36).slice(2,8),a=await b.arrayBuffer();await tx('readwrite',s=>s.put({b:a,t:b.type},id));keep(id,b);return{id}},delete:async id=>{await tx('readwrite',s=>s.delete(id));if(URLS[id])URL.revokeObjectURL(URLS[id]);delete URLS[id];delete BLOBS[id]}};
+const downloads={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}};
 window.claude={use:async n=>{await load;return{db,assets,downloads}[n]??null}}}
 </script>
 <script>
@@ -659,22 +674,22 @@ const raam=(w,y)=>{if(typeof w[0]==='number')return w;let d;
   if(w[0]==='pasen'){const a=y%19,b=y/100|0,c=y%100,e=(19*a+b-(b>>2)-((b-((b+8)/25|0)+1)/3|0)+15)%30,f=(32+2*(b%4)+2*(c>>2)-e-c%4)%7,g=(a+11*e+22*f)/451|0,h=e+f-7*g+114;d=new Date(y,(h/31|0)-1,h%31+1)}
   else{const[,m,k,n]=w[0].match(/(\d+)-(\d)-(-?\d)/).map(Number);if(n>0){d=new Date(y,m-1,1);d.setDate(1+(k-d.getDay()+7)%7+(n-1)*7)}else{d=new Date(y,m,0);d.setDate(d.getDate()-(d.getDay()-k+7)%7)}}
   return[w[1],w[2]].map(o=>{const x=new Date(d);x.setDate(x.getDate()+o);return(x.getMonth()+1)*100+x.getDate()})};
-const fitsOn=(p,d)=>{if(!WIN[p.id])return false;const w=raam(WIN[p.id],d.getFullYear()),x=(d.getMonth()+1)*100+d.getDate();return w[0]<=w[1]?x>=w[0]&&x<=w[1]:x>=w[0]||x<=w[1]};
+const fitsOn=(p,d)=>{if(!WIN[p.id]||p.id==='oudjaar'&&d.getFullYear()!==2026)return false;const w=raam(WIN[p.id],d.getFullYear()),x=(d.getMonth()+1)*100+d.getDate();return w[0]<=w[1]?x>=w[0]&&x<=w[1]:x>=w[0]||x<=w[1]};
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const day=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const nice=s=>day(s).toLocaleDateString('nl-BE',{weekday:'long',day:'numeric',month:'long'});
 const now=()=>iso(new Date());
 const fits=p=>fitsOn(p,new Date());
+const archived=p=>p.id==='oudjaar'&&now()>'2026-12-31';
 const el=(t,o={},...k)=>{const e=Object.assign(document.createElement(t),o);e.append(...k);return e};
 
 // ---- gegevens en bewaren ----
 const FOOT='1 dienstencheque per uur\n+ € 1,50 administratiekost per cheque';
 let set={tel:TEL,prijs:PRIJS,foot:FOOT,days:[0],van:'',tot:''};
 const edits={},memo={};let groups=[],plan=[],mine=[],db=null,assets=null,sample=null,dl=null;
-const hot=window.claude?.hot;let cur=POSTS[0],kind='p',view='posts',filter='alles',mood='Grappig',story=false,blob=null,run=0;
-const queue={},pend={};
-const write=(path,data)=>{const q=queue[path];q.chain=q.chain.then(()=>data?db.doc(path).set(data):db.doc(path).delete()).catch(()=>{$('nosave').hidden=false})};
-const store=(path,data)=>{const q=queue[path]??={chain:Promise.resolve()};clearTimeout(q.t);if(!db){pend[path]=data;return}q.t=setTimeout(()=>write(path,data),data?500:0)};
+const hot=window.claude?.hot;let cur=POSTS.find(p=>p.id!=='oudjaar'&&fits(p))||POSTS[1],kind='p',view='posts',filter='alles',mood='Grappig',story=false,blob=null,run=0;
+const pend={};
+const store=(path,data)=>{if(!db){pend[path]=data;return}try{const op=data?db.doc(path).set(data):db.doc(path).delete();Promise.resolve(op).catch(()=>$('nosave').hidden=false)}catch{$('nosave').hidden=false}};
 const put=(c,o)=>{const{id,...r}=o;store(c+'/'+id,{...r})};
 const out=t=>t.replaceAll(TEL,set.tel).replaceAll(PRIJS,set.prijs).replaceAll('{VAN}',set.van?nice(set.van):'[datum]').replaceAll('{TOT}',set.tot?nice(set.tot):'[datum]');
 const back=t=>{for(const[a,b]of[[set.prijs,PRIJS],[set.tel,TEL]])if(a&&a.length>5)t=t.replaceAll(a,b);return t};
@@ -682,7 +697,7 @@ const raw=(p,k)=>edits[p.id]?.[k]??p[k]??'';
 const val=(p,k)=>k==='s'||k==='t'?raw(p,k):out(String(raw(p,k)));
 const edit=(k,v)=>{edits[cur.id]={...edits[cur.id],[k]:k==='s'||k==='t'?v:back(v)};store('edits/'+cur.id,{...edits[cur.id]})};
 const say=t=>{$('say').textContent=t;$('say').hidden=false;clearTimeout(say.t);say.t=setTimeout(()=>$('say').hidden=true,3800)};
-const own=id=>cache['a'+id]??=Promise.resolve(BLOBS[id]).then(b=>b||Promise.reject()).then(b=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(b)})).catch(e=>{delete cache['a'+id];throw e});
+const own=id=>cache['a'+id]??=Promise.resolve(URLS[id]).then(u=>u||Promise.reject()).then(u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u})).catch(e=>{delete cache['a'+id];throw e});
 
 // ---- beeld ----
 async function paint(cv,p,size,tall){
@@ -690,7 +705,7 @@ async function paint(cv,p,size,tall){
   if(/^f\d+$/.test(s)&&FOTOS[s.slice(1)])ph=await foto(s.slice(1)).catch(()=>null);
   else if(memo[s])ph=memo[s];
   else if(/^a\w+$/.test(s))ph=await own(s.slice(1)).catch(()=>null);
-  const lay=ph&&p.l==='vol'?'vol':p.l==='tekst'?'tekst':'';if(lay){await fonts;return bold(cv,p,size,tall,lay==='vol'?ph:null,c)}
+  const lay=ph&&p.l==='vol'?'vol':p.l==='tekst'&&edits[p.id]?.s===undefined?'tekst':'';if(lay){await fonts;return bold(cv,p,size,tall,lay==='vol'?ph:null,c)}
   const im=ph?null:await art(SCENES[s]?s:'stapel',TONES[t]?t:'roze');await fonts;
   const H=tall?1920:1080,off=tall?190:0,top=off+(tall?400:ph?320:400),bot=tall?1500:940;
   cv.width=size;cv.height=size*H/1080;const x=cv.getContext('2d');x.scale(size/1080,size/1080);
@@ -702,7 +717,7 @@ async function paint(cv,p,size,tall){
   for(;;fs-=4){x.font=fs+'px "Young Serif",Georgia,serif';lines=[];let l='';
     for(const w of val(p,'h').trim().split(/[ \t\n]+/)){const n=l?l+' '+w:w;if(l&&x.measureText(n).width>940){lines.push(l);l=w}else l=n}
     lines.push(l);if(fs<=40||lines.length*fs*1.08<=area-90&&lines.every(l=>x.measureText(l).width<=940))break}
-  let y=off+(area-lines.length*fs*1.08)/2+fs*.84;for(const l of lines){x.fillText(l,70,y);y+=fs*1.08}
+  let y=off+(area-lines.length*fs*1.08)/2+fs*.84;for(const l of lines){x.fillText(l,70,y,940);y+=fs*1.08}
   x.fillStyle='#fff';const foot=set.foot.split('\n').slice(0,2),b=bot;
   if(tall){x.font='60px "Young Serif",Georgia,serif';x.fillText('Strijkpunt Lynn, Klerken',70,b+100);x.font='700 84px Figtree,sans-serif';x.fillText(set.tel,70,b+200);x.font='600 38px Figtree,sans-serif';foot.forEach((l,i)=>x.fillText(l,70,b+270+i*50,940))}
   else{x.font='40px "Young Serif",Georgia,serif';x.fillText('Strijkpunt Lynn, Klerken',70,b+49,540);x.font='600 26px Figtree,sans-serif';foot.forEach((l,i)=>x.fillText(l,70,b+87+i*33,540));
@@ -717,13 +732,13 @@ function bold(cv,p,size,tall,ph,c){
   let fs=ph?p.id==='oudjaar'?150:116:190,lines;const area=end-off-(ph?420:300);
   for(;;fs-=4){x.font=fs+'px "Young Serif",Georgia,serif';lines=[];let l='';for(const w of val(p,'h').trim().split(/[ \t\n]+/)){const n=l?l+' '+w:w;if(l&&x.measureText(n).width>940){lines.push(l);l=w}else l=n}
     lines.push(l);if(fs<=48||lines.length*fs*1.04<=area&&lines.every(l=>x.measureText(l).width<=940))break}
-  x.fillStyle=ph?'#fff':c[0];const b=end-150;let y=p.laag?b-50-(lines.length-1)*fs*1.04:off+70+fs*.8;for(const l of lines){x.fillText(l,70,y);y+=fs*1.04}
+  x.fillStyle=ph?'#fff':c[0];const b=end-150;let y=p.laag?b-50-(lines.length-1)*fs*1.04:off+70+fs*.8;for(const l of lines){x.fillText(l,70,y,940);y+=fs*1.04}
   x.fillStyle='#fff';x.fillRect(70,b,940,3);x.font='42px "Young Serif",Georgia,serif';x.fillText('Strijkpunt Lynn, Klerken',70,b+62,520);
   if(!p.groet){x.font='600 25px Figtree,sans-serif';x.fillText(set.foot.replace('\n',' '),70,b+104,600)}
   x.textAlign='right';x.font='700 50px Figtree,sans-serif';x.fillText(set.tel,1010,b+66,380);x.textAlign='left'}
-async function refresh(){const id=++run,p=cur,cv=document.createElement('canvas');blob=null;await paint(cv,p,1080,story);if(id!==run)return;
-  $('pic').src=cv.toDataURL('image/jpeg',.93);$('pic').alt='Beeld bij het bericht: '+val(p,'h');cv.toBlob(b=>{if(id===run)blob=b},'image/jpeg',.93);paint($('c-'+p.id),p,264)}
-const thumbs=()=>POSTS.forEach(p=>paint($('c-'+p.id),p,264));
+async function refresh(){const id=++run,p=cur,cv=document.createElement('canvas');blob=null;for(const k of ['share','save'])$(k).disabled=true;try{await paint(cv,p,1080,story)}catch{if(id===run)say('Het beeld kon niet gemaakt worden. Kies een andere foto.');return}if(id!==run)return;
+  $('pic').src=cv.toDataURL('image/jpeg',.93);$('pic').alt='Beeld bij het bericht: '+val(p,'h');cv.toBlob(b=>{if(id===run){blob=b;for(const k of ['share','save'])$(k).disabled=!b}},'image/jpeg',.93);paint($('c-'+p.id),p,264).catch(()=>{})}
+const thumbs=()=>POSTS.forEach(p=>paint($('c-'+p.id),p,264).catch(()=>{}));
 
 // ---- leren: gemiddelde per bericht ----
 const stats=id=>{const r=plan.filter(x=>x.post===id&&x.done&&x.likes!=null);return r.length?{l:r.reduce((a,x)=>a+x.likes,0)/r.length,k:r.reduce((a,x)=>a+(x.klanten||0),0)}:null};
@@ -733,18 +748,19 @@ const name=id=>POSTS.find(p=>p.id===id)?.n||'Gewist bericht';
 // ---- tekenen van de lijsten ----
 const press=(sel,f)=>document.querySelectorAll(sel).forEach(b=>b.setAttribute('aria-pressed',!!f(b)));
 function strip(){
-  const L=POSTS.filter(p=>filter==='alles'||(filter==='nu'?fits(p):filter==='kort'?p.q:p.own)).sort((a,b)=>(b.own?1:0)-(a.own?1:0)||fits(b)-fits(a)||(a.q?1:0)-(b.q?1:0)||(WIN[a.id]?1:0)-(WIN[b.id]?1:0));
-  $('strip').replaceChildren(...L.map(p=>{const c=el('canvas',{id:'c-'+p.id,width:264,height:264}),b=el('button',{className:fits(p)?'now':''},c,p.n,el('small',{textContent:fits(p)?'Past nu':p.w}));b.dataset.id=p.id;b.setAttribute('aria-pressed',p.id===cur.id);return b}));
-  if(!L.length)$('strip').append(el('p',{textContent:filter==='nu'?'Nu past er geen seizoensbericht. Kies er een bij Alles.':'Je hebt nog geen eigen berichten. Maak er een bij Nieuw.'}));
+  const q=$('search').value.trim().toLocaleLowerCase('nl-BE');const L=POSTS.filter(p=>(filter==='alles'||(filter==='nu'?fits(p):filter==='kort'?p.q:p.own))&&(!q||[p.n,p.w,val(p,'h'),val(p,'p')].some(x=>String(x).toLocaleLowerCase('nl-BE').includes(q)))).sort((a,b)=>(b.own?1:0)-(a.own?1:0)||fits(b)-fits(a)||(a.q?1:0)-(b.q?1:0)||archived(a)-archived(b)||(WIN[a.id]?1:0)-(WIN[b.id]?1:0));
+  $('count').textContent=L.length+' '+(L.length===1?'bericht':'berichten');
+  $('strip').replaceChildren(...L.map(p=>{const c=el('canvas',{id:'c-'+p.id,width:264,height:264}),b=el('button',{className:fits(p)?'now':''},c,p.n,el('small',{textContent:archived(p)?'Archief • 2026':fits(p)?'Past nu':p.w}));b.dataset.id=p.id;b.setAttribute('aria-pressed',p.id===cur.id);return b}));
+  if(!L.length)$('strip').append(el('p',{textContent:q?'Geen resultaten. Probeer een andere zoekterm.':filter==='nu'?'Nu past er geen seizoensbericht. Kies er een bij Alles.':filter==='eigen'?'Je hebt nog geen eigen berichten. Maak er een bij Nieuw.':'Geen berichten in deze selectie.'}));
   press('#filters button',b=>b.dataset.v===filter);thumbs()}
 function pics(){
   $('fotos').replaceChildren(...mine.map(m=>['a'+m.a,m.n||'Eigen foto',URLS[m.a]||'']).concat(Object.entries(memo).map(([k,i])=>[k,'Eigen foto',i.src]),Object.entries(FOTOS).map(([k,n])=>['f'+k,n,'fotos/'+k+'.jpg'])).map(([v,n,src])=>{const b=el('button',{},el('img',{src,alt:'',loading:'lazy'}));b.dataset.v=v;b.setAttribute('aria-label',n);return b}));
   press('#fotos button',b=>b.dataset.v===val(cur,'s'));
-  $('mine').hidden=!mine.length;$('minelist').replaceChildren(...mine.map(m=>{const x=el('button',{className:'del',textContent:'Wis'});sure(x,()=>{mine=mine.filter(o=>o!==m);store('photos/'+m.id,null);assets?.delete(m.a).catch(()=>{});pics();thumbs();refresh()});
+  $('mine').hidden=!mine.length;$('minelist').replaceChildren(...mine.map(m=>{const x=el('button',{className:'del',textContent:'Wis'});sure(x,()=>{mine=mine.filter(o=>o!==m);store('photos/'+m.id,null);assets?.delete(m.a).catch(()=>{});delete cache['a'+m.a];for(const p of POSTS)if(val(p,'s')==='a'+m.a){edits[p.id]={...edits[p.id],s:p.s==='a'+m.a?'stapel':p.s};store('edits/'+p.id,{...edits[p.id]})}pics();show();thumbs()});
     return el('li',{},el('img',{src:URLS[m.a]||'',alt:'',style:'width:120px;height:84px;object-fit:cover;border-radius:10px'}),x)}))}
 const sure=(x,f)=>x.onclick=()=>{if(x.dataset.sure)f();else{x.dataset.sure=1;x.textContent='Zeker?'}};
 function show(){
-  press('#strip button',b=>b.dataset.id===cur.id);
+  press('#strip button',b=>b.dataset.id===cur.id);$('pic').classList.toggle('story',story);$('selected').textContent=cur.n+(archived(cur)?' · Archief 2026 — pas beeld en tekst aan vóór hergebruik':'');
   if(document.activeElement!==$('head'))$('head').value=val(cur,'h');if(document.activeElement!==$('text'))$('text').value=val(cur,kind);
   $('kpage').setAttribute('aria-pressed',kind==='p');$('kgroup').setAttribute('aria-pressed',kind==='g');
   $('fsq').setAttribute('aria-pressed',!story);$('fst').setAttribute('aria-pressed',story);
@@ -756,18 +772,18 @@ function drawGroups(){
   $('empty').hidden=groups.length>0;$('groups').replaceChildren(...groups.map(g=>{
     const last=Math.max(0,...Object.values(g.log||{})),ago=Math.floor((Date.now()-last)/864e5),s=el('small',{textContent:!last?'Nog niets geplaatst':(g.log[cur.id]?'Dit bericht stond hier al. ':'')+(ago<1?'Vandaag nog geplaatst':'Laatst '+ago+(ago===1?' dag':' dagen')+' geleden')});
     if(last&&ago<4)s.className='warn';
-    const a=el('a',{className:'btn main',textContent:'Plaats',href:g.url,target:'_blank',rel:'noopener'}),x=el('button',{className:'del',textContent:'Wis'});x.setAttribute('aria-label','Wis groep '+g.name);
-    a.onclick=()=>{navigator.clipboard.writeText(val(cur,'g')).then(()=>say('Groepstekst gekopieerd. Plak ze in de groep.'),()=>say('Kopiëren lukte niet. Kopieer de tekst zelf.'));g.log={...g.log,[cur.id]:Date.now()};put('groups',g);setTimeout(drawGroups,300)};
+    const a=el('a',{className:'btn',textContent:'Open groep',href:g.url,target:'_blank',rel:'noopener noreferrer'}),done=el('button',{className:'main',textContent:'Geplaatst'}),x=el('button',{className:'del',textContent:'Wis'});x.setAttribute('aria-label','Wis groep '+g.name);
+    a.onclick=e=>{if(!readyText()){e.preventDefault();return}copyText(val(cur,'g')).then(ok=>say(ok?'Groepstekst gekopieerd. Plak ze in de groep.':'Kopiëren lukte niet. Gebruik de tab Voor groepen.'))};done.onclick=()=>{if(g.log?.[cur.id]&&iso(new Date(g.log[cur.id]))===now())return say('Dit bericht is vandaag al genoteerd voor deze groep.');g.log={...g.log,[cur.id]:Date.now()};put('groups',g);drawGroups();say('Plaatsing in '+g.name+' genoteerd.')};
     sure(x,()=>{groups=groups.filter(o=>o!==g);store('groups/'+g.id,null);drawGroups()});
-    return el('li',{},el('div',{},el('b',{textContent:g.name}),s),a,x)}))}
-const open=id=>{const p=POSTS.find(p=>p.id===id);if(!p)return say('Dit bericht bestaat niet meer.');cur=p;filter='alles';strip();go('posts');show();$('v-posts').scrollIntoView()};
+    return el('li',{},el('div',{},el('b',{textContent:g.name}),s),x,el('div',{className:'full'},a,done))}))}
+const open=id=>{const p=POSTS.find(p=>p.id===id);if(!p)return say('Dit bericht bestaat niet meer.');cur=p;filter='alles';$('search').value='';strip();go('posts');show();$('v-posts').scrollIntoView()};
 const finish=x=>{x.done=Date.now();put('plan',x);drawPlan();say('Genoteerd. Vul later de likes in bij Planning.')};
 function drawPlan(){
   const t=now(),todo=plan.filter(x=>!x.done).sort((a,b)=>a.date<b.date?-1:1),done=plan.filter(x=>x.done).sort((a,b)=>b.done-a.done);
   $('planempty').hidden=todo.length>0;
   $('plan').replaceChildren(...todo.map(x=>{const s=el('small',{textContent:x.date===t?'Vandaag':x.date<t?'Was gepland op '+nice(x.date):nice(x.date)});if(x.date<=t)s.className='warn';
     const o=el('button',{textContent:'Open',onclick:()=>open(x.post)}),d=el('button',{className:'main',textContent:'Geplaatst',onclick:()=>finish(x)}),
-      i=el('input',{type:'date',value:x.date,onchange:e=>{if(e.target.value){x.date=e.target.value;put('plan',x);drawPlan()}}}),w=el('button',{className:'del',textContent:'Wis'});i.setAttribute('aria-label','Andere datum');
+      i=el('input',{type:'date',value:x.date,onchange:e=>{if(e.target.value){if(plan.some(y=>y!==x&&y.post===x.post&&y.date===e.target.value&&!y.done)){e.target.value=x.date;return say('Dit bericht staat die dag al gepland.')}x.date=e.target.value;put('plan',x);drawPlan()}}}),w=el('button',{className:'del',textContent:'Wis'});i.setAttribute('aria-label','Andere datum');
     sure(w,()=>{plan=plan.filter(o=>o!==x);store('plan/'+x.id,null);drawPlan()});
     return el('li',{},el('div',{},el('b',{textContent:name(x.post)}),s),o,d,el('div',{className:'full two'},i,w))}));
   $('done').replaceChildren(...done.slice(0,30).map(x=>{const f=(k,l)=>{const i=el('input',{type:'number',min:0,inputMode:'numeric',value:x[k]??'',id:k+x.id});i.onchange=()=>{const n=parseInt(i.value,10);x[k]=n>=0?n:null;put('plan',x);drawBest()};return el('div',{},el('label',{htmlFor:k+x.id,textContent:l}),i)};
@@ -794,10 +810,10 @@ function fill(){
   for(let i=0;i<28;i++){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+i);const s=iso(d);
     const vast=POSTS.find(p=>VAST.includes(p.id)&&fitsOn(p,d));
     if(!vast&&!set.days.includes(d.getDay())||plan.some(x=>x.date===s))continue;
-    const ok=POSTS.filter(p=>!p.q&&(!WIN[p.id]||fitsOn(p,d))&&(p.id!=='zondag'||d.getDay()===0));
+    const ok=POSTS.filter(p=>!p.q&&!archived(p)&&(!WIN[p.id]||fitsOn(p,d))&&(p.id!=='zondag'||d.getDay()===0));
     const free=ok.filter(p=>{const l=seen(p.id);return!l||Math.abs(d-l)>45*864e5}),P=free.length?free:[...ok].sort((a,b)=>seen(a.id)-seen(b.id)).slice(0,1);
     const rank=p=>(fitsOn(p,d)?1000:0)+(score(p.id)??(p.own?30:15));
-    const p=vast||[...P].sort((a,b)=>rank(b)-rank(a))[0];if(!p)continue;
+    const p=vast||[...P].sort((a,b)=>rank(b)-rank(a)||seen(a.id)-seen(b.id))[0];if(!p)continue;
     const x={id:'p'+Date.now()+i,post:p.id,date:s,done:null,likes:null,klanten:null};plan.push(x);put('plan',x);n++}
   drawPlan();say(n?n+(n===1?' bericht':' berichten')+' ingepland. Je kan alles nog verschuiven.':'Al je dagen zijn al ingevuld.')}
 
@@ -841,7 +857,7 @@ btns('moods',[['Grappig','Grappig'],['Warm','Warm'],['Kort en duidelijk','Kort']
 $('tones').replaceChildren(...Object.entries(TONES).map(([k,c])=>{const b=el('button',{className:'tone',style:'background:'+c[0]});b.dataset.v=k;b.setAttribute('aria-label',k);return b}));
 const settings=()=>{$('tel').value=set.tel;$('prijs').value=set.prijs;$('foot').value=set.foot;press('#days button',b=>set.days.includes(+b.dataset.v));press('#moods button',b=>b.dataset.v===mood)};
 const saveSet=()=>store('settings/main',{...set});
-on('filters',v=>{filter=v;strip()});$('strip').onclick=e=>{const b=e.target.closest('button');if(b){cur=POSTS.find(p=>p.id===b.dataset.id);show()}};
+on('filters',v=>{filter=v;strip()});$('search').oninput=strip;$('strip').onclick=e=>{const b=e.target.closest('button');if(b){cur=POSTS.find(p=>p.id===b.dataset.id);show()}};
 on('tones',v=>{edit('t',v);show()});on('scenes',v=>{edit('s',v);show()});on('fotos',v=>{edit('s',v);show()});
 on('moods',v=>{mood=v;settings()});on('days',v=>{v=+v;set.days=set.days.includes(v)?set.days.filter(d=>d!==v):[...set.days,v];settings();saveSet()});
 document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b){go(b.dataset.v);scrollTo(0,0)}};
@@ -849,29 +865,41 @@ $('head').oninput=e=>{edit('h',e.target.value);refresh()};$('text').oninput=e=>e
 $('kpage').onclick=()=>{kind='p';show()};$('kgroup').onclick=()=>{kind='g';show()};
 $('fsq').onclick=()=>{story=false;show()};$('fst').onclick=()=>{story=true;show()};
 $('reset').onclick=()=>{edit(kind,cur[kind]);show();say('De voorgestelde tekst staat er weer.')};
-sure($('delown'),()=>{const p=cur;POSTS.splice(POSTS.indexOf(p),1);store('own/'+p.id,null);delete edits[p.id];store('edits/'+p.id,null);for(const x of plan.filter(x=>x.post===p.id&&!x.done)){plan=plan.filter(o=>o!==x);store('plan/'+x.id,null)}cur=POSTS[0];strip();show();drawPlan()});
-for(const k of['van','tot'])$(k).onchange=e=>{set[k]=e.target.value;saveSet();show()};
+sure($('delown'),()=>{const p=cur;POSTS.splice(POSTS.indexOf(p),1);store('own/'+p.id,null);delete edits[p.id];store('edits/'+p.id,null);for(const x of plan.filter(x=>x.post===p.id&&!x.done)){plan=plan.filter(o=>o!==x);store('plan/'+x.id,null)}cur=POSTS.find(p=>!archived(p))||POSTS[0];strip();show();drawPlan()});
+for(const k of['van','tot'])$(k).onchange=e=>{const v=e.target.value;if(v&&((k==='van'&&set.tot&&v>set.tot)||(k==='tot'&&set.van&&v<set.van))){e.target.value=set[k];return say('De einddatum mag niet vóór de begindatum vallen.')}set[k]=v;saveSet();show()};
 for(const k of['tel','prijs','foot'])$(k).onchange=e=>{const v=e.target.value.trim();if(!v){settings();return say('Dit veld mag niet leeg zijn.')}set[k]=v;saveSet();show();thumbs();say('Aangepast in alle berichten.')};
-$('photo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const p=cur;let i;
-  try{i=new Image();i.src=URL.createObjectURL(f);await i.decode()}catch{return say('Deze foto kan ik niet openen. Probeer een andere.')}
+$('pickphoto').onclick=()=>$('photo').click();
+$('photo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>20*1024*1024)return say('Kies een foto kleiner dan 20 MB.');const p=cur;let i;
+  try{i=new Image();i.src=URL.createObjectURL(f);await i.decode()}catch{if(i?.src)URL.revokeObjectURL(i.src);return say('Deze foto kan ik niet openen. Probeer een andere.')}
   const r=Math.min(1,1600/Math.max(i.naturalWidth,i.naturalHeight)),c=el('canvas',{width:Math.round(i.naturalWidth*r),height:Math.round(i.naturalHeight*r)});c.getContext('2d').drawImage(i,0,0,c.width,c.height);
-  if(assets&&db)try{say('Foto wordt bewaard...');const b=await new Promise(k=>c.toBlob(k,'image/jpeg',.88)),a=await assets.upload(b,{type:'image/jpeg'}),m={id:'f'+Date.now(),a:a.id,n:'Eigen foto'};mine.unshift(m);put('photos',m);cur=p;edit('s','a'+a.id);pics();show();return say('Foto bewaard. Je kan ze nu bij elk bericht kiezen.')}catch{}
-  const k='m'+Date.now();memo[k]=i;cur=p;edits[p.id]={...edits[p.id],s:k};pics();show();say('Foto gebruikt, maar ze kon niet bewaard worden.')};
-$('share').onclick=()=>{if(!blob)return say('Even geduld, het beeld wordt nog gemaakt.');const f=new File([blob],'strijkpunt-lynn.jpg',{type:'image/jpeg'}),t=$('text').value;navigator.clipboard?.writeText(t).catch(()=>{});
-  if(!navigator.canShare?.({files:[f]}))return say('Delen kan hier niet. Gebruik Bewaar beeld en Kopieer tekst.');say('Tekst gekopieerd. Kies Facebook en plak de tekst.');navigator.share({files:[f],text:t}).catch(()=>{})};
-$('copy').onclick=()=>navigator.clipboard.writeText($('text').value).then(()=>say('Tekst gekopieerd.'),()=>{$('text').select();say('Kopieer de geselecteerde tekst zelf.')});
-$('save').onclick=async()=>{if(!dl||!blob)return say('Hou je vinger op het beeld en kies bewaren.');try{await dl.save({filename:'strijkpunt-lynn-'+cur.id+(story?'-verhaal':'')+'.jpg',data:blob})}catch{say('Niet bewaard. Hou je vinger op het beeld en kies bewaren.')}};
+  if(assets&&db)try{say('Foto wordt bewaard...');const b=await new Promise(k=>c.toBlob(k,'image/jpeg',.88)),a=await assets.upload(b,{type:'image/jpeg'}),m={id:'f'+Date.now(),a:a.id,n:'Eigen foto'};mine.unshift(m);put('photos',m);edits[p.id]={...edits[p.id],s:'a'+a.id};store('edits/'+p.id,{...edits[p.id]});URL.revokeObjectURL(i.src);pics();show();return say('Foto bewaard. Je kan ze nu bij elk bericht kiezen.')}catch{}
+  const k='m'+Date.now();memo[k]=i;edits[p.id]={...edits[p.id],s:k};pics();show();say('Foto gebruikt, maar ze kon niet bewaard worden.')};
+const copyText=async t=>{try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(t);return true}}catch{}const e=el('textarea',{value:t,style:'position:fixed;left:-9999px;top:0'}),focus=document.activeElement;document.body.append(e);e.select();let ok=false;try{ok=document.execCommand('copy')}catch{}e.remove();focus?.focus();return ok};
+const readyText=()=>{if(cur.id==='verlof'&&(!set.van||!set.tot||set.van>set.tot)){say('Vul eerst beide verlofdatums in.');return false}return true};
+$('share').onclick=async()=>{if(!readyText()||!blob)return;const f=new File([blob],'strijkpunt-lynn.jpg',{type:'image/jpeg'}),t=$('text').value;navigator.clipboard?.writeText(t).catch(()=>{}); // Facebook neemt de tekst niet over bij delen
+  if(!navigator.canShare?.({files:[f]}))return say('Delen kan hier niet. Gebruik Bewaar beeld en Kopieer tekst.');try{say('Tekst gekopieerd. Kies Facebook en plak de tekst.');await navigator.share({files:[f],text:t});say('Tik op Geplaatst zodra het bericht online staat.')}catch(e){if(e.name!=='AbortError')say('Delen lukte niet. Gebruik Bewaar beeld en Kopieer tekst.')}};
+$('copy').onclick=async()=>{if(!readyText())return;if(await copyText($('text').value))say('Tekst gekopieerd.');else{$('text').select();say('Kopieer de geselecteerde tekst zelf.')}};
+$('save').onclick=async()=>{if(!readyText())return;if(!dl||!blob)return say('Hou je vinger op het beeld en kies bewaren.');try{await dl.save({filename:'strijkpunt-lynn-'+cur.id+(story?'-verhaal':'')+'.jpg',data:blob})}catch{say('Niet bewaard. Hou je vinger op het beeld en kies bewaren.')}};
 $('posted').onclick=()=>{let x=plan.find(x=>x.post===cur.id&&!x.done&&x.date<=now());if(!x){if(plan.some(x=>x.post===cur.id&&x.done&&iso(new Date(x.done))===now()))return say('Dit staat vandaag al bij Geplaatst.');x={id:'p'+Date.now(),post:cur.id,date:now(),done:null,likes:null,klanten:null};plan.push(x)}finish(x)};
-$('padd').onclick=()=>{const v=$('pdate').value;if(!v||v<now())return say('Kies een dag vanaf vandaag.');const x={id:'p'+Date.now(),post:cur.id,date:v,done:null,likes:null,klanten:null};plan.push(x);put('plan',x);drawPlan();say('Ingepland op '+nice(v)+'.')};
+$('padd').onclick=()=>{const v=$('pdate').value;if(!readyText())return;if(!v||v<now())return say('Kies een dag vanaf vandaag.');if(plan.some(x=>x.post===cur.id&&x.date===v&&!x.done))return say('Dit bericht staat die dag al gepland.');const x={id:'p'+Date.now(),post:cur.id,date:v,done:null,likes:null,klanten:null};plan.push(x);put('plan',x);drawPlan();say('Ingepland op '+nice(v)+'.')};
 $('fill').onclick=fill;$('write').onclick=writeAI;
 $('blank').onclick=()=>addOwn({n:'Mijn bericht',h:'Jouw titel hier',p:'Schrijf hier je bericht.\n\n'+PRIJS+'. Bel me op '+TEL+'.\nLynn',g:'Schrijf hier de korte versie. '+PRIJS+'. '+TEL,s:'f8580730',t:'roze'});
 $('add').onsubmit=e=>{e.preventDefault();let u;const v=$('gurl').value.trim();try{u=new URL(/^https?:\/\//i.test(v)?v:'https://'+v)}catch{}
-  if(!u||!/(^|\.)(facebook\.com|fb\.com|fb\.me)$/i.test(u.hostname))return say('Dat is geen link van Facebook.');u.protocol='https:';
+  if(!u||u.username||u.password||!/(^|\.)(facebook\.com|fb\.com|fb\.me)$/i.test(u.hostname)||!/^\/groups\/[^/]+/i.test(u.pathname))return say('Gebruik een link naar een Facebookgroep (facebook.com/groups/...).');u.protocol='https:';u.hash='';u.search='';u.pathname=u.pathname.replace(/\/$/,'');if(groups.some(g=>new URL(g.url).pathname.replace(/\/$/,'')===u.pathname))return say('Deze groep bestaat al.');if(!$('gname').value.trim())return say('Geef de groep een naam.');
   const g={id:'g'+Date.now(),name:$('gname').value.trim(),url:u.href,log:{}};groups.push(g);put('groups',g);e.target.reset();drawGroups()};
 
 window.BERICHTEN=()=>POSTS.filter(p=>!p.own).map(p=>({id:p.id,naam:p.n,titel:p.h,tekst:p.p,groep:p.g,periode:WIN[p.id]||null,vast:VAST.includes(p.id),praktisch:!!p.q}));
-fetch('ingepland.json?'+Date.now()).then(r=>r.json()).then(j=>{const L=j.ingepland.filter(x=>x.datum>=now()).sort((a,b)=>a.datum<b.datum?-1:1);$('auto').replaceChildren(...L.map(x=>{const p=POSTS.find(p=>p.id===x.id),b=el('button',{textContent:'Bekijk',onclick:()=>{open(x.id)}});return el('li',{},el('div',{},el('b',{textContent:p?p.n:x.id}),el('small',{textContent:nice(x.datum)+' om '+(x.uur||'19:00').replace(':00',' uur')+(x.concept?', nog goed te keuren':'')})),b)}))}).catch(()=>{$('autoleeg').hidden=false});
-function start(d){if(d?.cur){cur=POSTS.find(p=>p.id===d.cur)||cur;kind=d.kind||kind;view=d.view||view;$('gname').value=d.n||'';$('gurl').value=d.u||'';$('topic').value=d.t||''}
+const json=async path=>{const r=await fetch(path,{cache:'no-store'});if(!r.ok)throw new Error('Bestand niet gevonden');return r.json()};
+Promise.allSettled([json('instellingen.json'),json('ingepland.json')]).then(([a,b])=>{
+  const conf=a.status==='fulfilled'?a.value:null;
+  $('autoinfo').textContent=conf?(conf.alsConcept?'Conceptmodus: berichten wachten op goedkeuring in Buffer. ':'Automatische planner: ')+(Array.isArray(conf.dagen)?conf.dagen.join(', '):'ingestelde dagen')+' om '+conf.uur+' (Belgische tijd), en op feestdagen.':'Instellingen konden niet geladen worden.';
+  if(b.status!=='fulfilled'||!Array.isArray(b.value.ingepland)){$('autoleeg').textContent='De planning kon niet geladen worden.';$('autoleeg').hidden=false;return}
+  const L=b.value.ingepland.filter(x=>x.datum>=now()).sort((a,b)=>a.datum.localeCompare(b.datum));
+  $('auto').replaceChildren(...L.map(x=>{const p=POSTS.find(p=>p.id===x.id),v=el('button',{textContent:'Bekijk',onclick:()=>open(x.id)});return el('li',{},el('div',{},el('b',{textContent:p?p.n:x.id}),el('small',{textContent:nice(x.datum)+' om '+(x.uur||conf?.uur||'19:00')+(x.concept?' · Concept':'')})),v)}));
+  $('autoleeg').textContent='Er staat nu niets klaar. Elke maandag wordt de planning aangevuld.';$('autoleeg').hidden=!!L.length;
+});
+
+function start(d){$('pdate').min=now();if(d?.cur){cur=POSTS.find(p=>p.id===d.cur)||cur;kind=d.kind||kind;view=d.view||view;$('gname').value=d.n||'';$('gurl').value=d.u||'';$('topic').value=d.t||''}
   settings();strip();pics();show();go(view)}
 hot?.snapshot(()=>({cur:cur.id,kind,view,n:$('gname').value,u:$('gurl').value,t:$('topic').value}));
 hot?.ready?hot.ready(start):start(hot?.data);
@@ -881,10 +909,10 @@ $('aibox').hidden=true;use('downloads').then(d=>dl=d);use('assets').then(a=>asse
   const C=await Promise.all(['edits','groups','own','plan','photos','settings'].map(c=>d.collection(c).get()));
   const L=i=>C[i].docs.map(s=>({...s.data(),id:s.id})),join=(a,b)=>[...a,...b.filter(x=>!a.some(y=>y.id===x.id))];
   C[0].docs.forEach(s=>{edits[s.id]={...s.data(),...edits[s.id]};if('edits/'+s.id in pend&&pend['edits/'+s.id])pend['edits/'+s.id]={...edits[s.id]}});
-  groups=join(L(1).filter(g=>/^https:\/\//.test(g.url)),groups);plan=join(L(3).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x.date)),plan);mine=join(L(4).filter(m=>/^\w+$/.test(m.a)),mine);
+  groups=join(L(1).filter(g=>{try{const u=new URL(g.url);return u.protocol==='https:'&&/(^|\.)(facebook\.com|fb\.com|fb\.me)$/i.test(u.hostname)&&!u.username&&!u.password}catch{return false}}),groups);plan=join(L(3).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x.date)),plan);mine=join(L(4).filter(m=>/^\w+$/.test(m.a)),mine);
   L(2).sort((a,b)=>a.id<b.id?-1:1).forEach(p=>{if(!POSTS.some(q=>q.id===p.id))POSTS.unshift({...p,own:1})});
   const s=C[5].docs.find(x=>x.id==='main');if(s&&!('settings/main'in pend))set={...set,...s.data()};
-  db=d;for(const k in pend){queue[k]??={chain:Promise.resolve()};write(k,pend[k]);delete pend[k]}
+  db=d;for(const k in pend){store(k,pend[k]);delete pend[k]}
   settings();strip();pics();show();drawPlan()}catch{$('nosave').hidden=false}})();
 }
 </script>

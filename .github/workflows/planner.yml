@@ -3,21 +3,39 @@ on:
   schedule:
     - cron: '23 8 * * 1'
   workflow_dispatch:
+    inputs:
+      proefplan:
+        description: 'Enkel proefplan tonen (niets naar Buffer sturen)'
+        type: boolean
+        default: true
 permissions:
   contents: write
-concurrency: planner
+concurrency:
+  group: planner
+  cancel-in-progress: false
 jobs:
   plan:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Controleer bestanden (enkel waarschuwing)
+        continue-on-error: true
+        run: node controleer.mjs
+      - name: Toon proefplan
+        if: github.event_name == 'workflow_dispatch' && inputs.proefplan
+        run: node planner.mjs --dry-run
       - name: Zet berichten in Buffer
+        id: buffer
+        if: github.event_name == 'schedule' || !inputs.proefplan
         env:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
-          SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+          SITE_URL: ${{ vars.SITE_URL || format('https://{0}.github.io/{1}', github.repository_owner, github.event.repository.name) }}
         run: node planner.mjs
       - name: Bewaar wat ingepland is
-        if: always()
+        if: always() && (steps.buffer.outcome == 'success' || steps.buffer.outcome == 'failure')
         run: |
           git config user.name planner
           git config user.email planner@users.noreply.github.com
