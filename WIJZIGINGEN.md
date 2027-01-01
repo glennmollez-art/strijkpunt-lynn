@@ -20,6 +20,8 @@
 - Delen kopieert opnieuw de tekst, want Facebook neemt die zelf niet over.
 - De app is getest in een echte browser op gsm-formaat.
 
+- Het onderdeel voor Facebookgroepen is weggehaald: groepen kunnen niet automatisch.
+
 ## Uitgevoerde controles
 
 - Alle 41 berichtteksten komen overeen in de app, JSON en de tekstbundel.

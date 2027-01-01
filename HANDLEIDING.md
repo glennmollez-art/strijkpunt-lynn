@@ -36,7 +36,6 @@ Het oudejaarsbericht bevat de jaartallen 2026/2027 en is daarom een archiefsjabl
 ## 4. De app gebruiken
 
 - **Berichten:** zoek en kies een bericht, pas de titel en tekst aan en selecteer formaat, kleur of foto.
-- **Facebookgroepen:** open eerst de groep (de tekst wordt waar mogelijk gekopieerd). Plaats het bericht zelf. Tik pas daarna op Geplaatst.
 - **Planning:** lokale herinneringen voor handmatig posten en een afzonderlijk overzicht uit het Buffer-log. Hier kan je ook resultaten bijhouden.
 - **Nieuw:** maak zelf een bericht en pas contactgegevens aan. AI-tekstgeneratie heeft een externe sample-service nodig en is niet beschikbaar op een standaard GitHub Pages-installatie.
 - Je wijzigingen en foto's blijven lokaal in de browser. Ze worden niet meegestuurd naar GitHub of andere toestellen. Wis de browsergegevens niet als je lokale inhoud wil behouden.

@@ -79,9 +79,8 @@ button:hover:not(:disabled),.btn:hover{filter:brightness(.94)}
 #pic.story{aspect-ratio:9/16;max-height:76vh}
 #selected{margin-bottom:10px;font-size:15px;color:var(--soft);font-weight:600}
 .sec{padding:18px;border:1px solid var(--line);border-radius:18px;background:#fffdfb}
-#groups .full{display:flex;flex-wrap:wrap;gap:8px}
 .badge-note{border-left:3px solid var(--plum);padding-left:12px}
-@media(max-width:420px){.list li{grid-template-columns:1fr auto}.list li>div:first-child{grid-column:1/-1}.two{gap:8px}.two button,.two .btn{padding-inline:7px}.sec{padding:14px}#auto li>div:first-child,#groups li>div:first-child{grid-column:auto}}
+@media(max-width:420px){.list li{grid-template-columns:1fr auto}.list li>div:first-child{grid-column:1/-1}.two{gap:8px}.two button,.two .btn{padding-inline:7px}.sec{padding:14px}#auto li>div:first-child{grid-column:auto}}
 .two>*{min-width:0}input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;min-height:48px;text-align:left}input[type=date]::-webkit-date-and-time-value{text-align:left}
 @media(min-width:860px){nav{left:50%;transform:translateX(-50%);width:min(720px,100%);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;box-shadow:0 -4px 24px #46293a13}}
 @media(min-width:860px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px}}
@@ -103,7 +102,6 @@ button:hover:not(:disabled),.btn:hover{filter:brightness(.94)}
 <div class="right">
 <section class="sec">
 <h2>De tekst</h2>
-<div class="row" role="group" aria-label="Versie van de tekst"><button id="kpage">Voor de pagina</button><button id="kgroup">Voor groepen</button></div>
 <textarea id="text" aria-label="Tekst van het bericht"></textarea>
 <div class="row"><button id="reset">Voorgestelde tekst terugzetten</button><button id="delown" hidden>Dit bericht wissen</button></div>
 </section>
@@ -113,19 +111,7 @@ button:hover:not(:disabled),.btn:hover{filter:brightness(.94)}
 <div class="two"><button class="main" id="save">Bewaar beeld</button><button class="main" id="copy">Kopieer tekst</button></div>
 <div class="two"><a class="btn" href="https://www.facebook.com/" target="_blank" rel="noopener">Open Facebook</a><button id="posted">Geplaatst</button></div>
 <p class="note">Lukt bewaren niet? Hou je vinger op het beeld en kies bewaren.</p>
-<div class="two" style="align-items:end"><div><label for="pdate">Later plaatsen</label><input id="pdate" type="date"></div><button id="padd">Inplannen</button></div>
-</section>
-<section class="sec">
-<h2>In groepen zetten</h2>
-<p class="note">Bewaar eerst het beeld. Open een groep om de groepstekst te kopiëren en plak het bericht op Facebook. Bevestig pas daarna met Geplaatst.</p>
-<ul id="groups" class="list"></ul>
-<p id="empty">Nog geen groepen. Voeg hieronder de eerste toe, bijvoorbeeld een groep van je dorp.</p>
-<form id="add" class="box">
-<div><label for="gname">Naam van de groep</label><input id="gname" required maxlength="80"></div>
-<div><label for="gurl">Link van de groep</label><input id="gurl" required inputmode="url" autocapitalize="off" placeholder="facebook.com/groups/..."></div>
-<button class="main">Groep toevoegen</button>
-</form>
-<p class="note">Kijk eerst of reclame mag in de groep, en zet niet op één dag overal hetzelfde bericht. Facebook kan dat als spam zien.</p>
+<div class="two" style="align-items:end"><div><label for="pdate">Zelf later plaatsen</label><input id="pdate" type="date"></div><button id="padd">Inplannen</button></div>
 </section>
 </div>
 </main>
@@ -138,7 +124,7 @@ button:hover:not(:disabled),.btn:hover{filter:brightness(.94)}
 <p class="note badge-note">Pas je hier een tekst aan, dan verandert dat niets aan wat al gepland staat. Dat doe je in Buffer.</p>
 <a class="btn" href="https://publish.buffer.com/" target="_blank" rel="noopener noreferrer">Open Buffer</a>
 <h2>Zelf plannen</h2>
-<p class="note">Handig voor de groepen, want daar moet je zelf posten.</p>
+<p class="note">Voor extra berichten die je zelf op de pagina zet. Dit is een geheugensteun, het wordt niet vanzelf geplaatst.</p>
 <ul id="plan" class="list"></ul>
 <p id="planempty">Hier staat nog niets. Kies je dagen en laat vier weken invullen.</p>
 <div class="box"><b>Op welke dagen plaats je graag?</b><div class="row" id="days" role="group" aria-label="Dagen"></div><button class="main" id="fill">Vul de komende 4 weken</button></div>
@@ -167,7 +153,7 @@ button:hover:not(:disabled),.btn:hover{filter:brightness(.94)}
 </div>
 <p class="note">Claude schrijft de titel, beide teksten en kiest een foto. Lees altijd na voor je het plaatst.</p>
 </section>
-<section class="sec"><h2>Zelf schrijven</h2><p class="note">Maak een eigen bericht met een titel, foto en een versie voor je pagina en groepen.</p><button class="main" id="blank">Begin met een leeg bericht</button></section>
+<section class="sec"><h2>Zelf schrijven</h2><p class="note">Maak een eigen bericht met een titel, foto en tekst.</p><button class="main" id="blank">Begin met een leeg bericht</button></section>
 </div>
 <div class="stack">
 <section class="sec">
@@ -687,7 +673,7 @@ const el=(t,o={},...k)=>{const e=Object.assign(document.createElement(t),o);e.ap
 // ---- gegevens en bewaren ----
 const FOOT='1 dienstencheque per uur\n+ € 1,50 administratiekost per cheque';
 let set={tel:TEL,prijs:PRIJS,foot:FOOT,days:[0],van:'',tot:''};
-const edits={},memo={};let groups=[],plan=[],mine=[],db=null,assets=null,sample=null,dl=null;
+const edits={},memo={};let plan=[],mine=[],db=null,assets=null,sample=null,dl=null;
 const hot=window.claude?.hot;let cur=POSTS.find(p=>p.id!=='oudjaar'&&fits(p))||POSTS[1],kind='p',view='posts',filter='alles',mood='Grappig',story=false,blob=null,run=0;
 const pend={};
 const store=(path,data)=>{if(!db){pend[path]=data;return}try{const op=data?db.doc(path).set(data):db.doc(path).delete();Promise.resolve(op).catch(()=>$('nosave').hidden=false)}catch{$('nosave').hidden=false}};
@@ -763,20 +749,12 @@ const sure=(x,f)=>x.onclick=()=>{if(x.dataset.sure)f();else{x.dataset.sure=1;x.t
 function show(){
   press('#strip button',b=>b.dataset.id===cur.id);$('pic').classList.toggle('story',story);$('selected').textContent=cur.n+(archived(cur)?' · Archief 2026 — pas beeld en tekst aan vóór hergebruik':'');
   if(document.activeElement!==$('head'))$('head').value=val(cur,'h');if(document.activeElement!==$('text'))$('text').value=val(cur,kind);
-  $('kpage').setAttribute('aria-pressed',kind==='p');$('kgroup').setAttribute('aria-pressed',kind==='g');
+
   $('fsq').setAttribute('aria-pressed',!story);$('fst').setAttribute('aria-pressed',story);
   press('#tones button',b=>b.dataset.v===val(cur,'t'));press('#scenes button,#fotos button',b=>b.dataset.v===val(cur,'s'));
   $('verlof').hidden=cur.id!=='verlof';$('van').value=set.van;$('tot').value=set.tot;
   $('delown').hidden=!cur.own;delete $('delown').dataset.sure;$('delown').textContent='Dit bericht wissen';$('reset').hidden=!!cur.own;
-  drawGroups();refresh()}
-function drawGroups(){
-  $('empty').hidden=groups.length>0;$('groups').replaceChildren(...groups.map(g=>{
-    const last=Math.max(0,...Object.values(g.log||{})),ago=Math.floor((Date.now()-last)/864e5),s=el('small',{textContent:!last?'Nog niets geplaatst':(g.log[cur.id]?'Dit bericht stond hier al. ':'')+(ago<1?'Vandaag nog geplaatst':'Laatst '+ago+(ago===1?' dag':' dagen')+' geleden')});
-    if(last&&ago<4)s.className='warn';
-    const a=el('a',{className:'btn',textContent:'Open groep',href:g.url,target:'_blank',rel:'noopener noreferrer'}),done=el('button',{className:'main',textContent:'Geplaatst'}),x=el('button',{className:'del',textContent:'Wis'});x.setAttribute('aria-label','Wis groep '+g.name);
-    a.onclick=e=>{if(!readyText()){e.preventDefault();return}copyText(val(cur,'g')).then(ok=>say(ok?'Groepstekst gekopieerd. Plak ze in de groep.':'Kopiëren lukte niet. Gebruik de tab Voor groepen.'))};done.onclick=()=>{if(g.log?.[cur.id]&&iso(new Date(g.log[cur.id]))===now())return say('Dit bericht is vandaag al genoteerd voor deze groep.');g.log={...g.log,[cur.id]:Date.now()};put('groups',g);drawGroups();say('Plaatsing in '+g.name+' genoteerd.')};
-    sure(x,()=>{groups=groups.filter(o=>o!==g);store('groups/'+g.id,null);drawGroups()});
-    return el('li',{},el('div',{},el('b',{textContent:g.name}),s),x,el('div',{className:'full'},a,done))}))}
+  refresh()}
 const open=id=>{const p=POSTS.find(p=>p.id===id);if(!p)return say('Dit bericht bestaat niet meer.');cur=p;filter='alles';$('search').value='';strip();go('posts');show();$('v-posts').scrollIntoView()};
 const finish=x=>{x.done=Date.now();put('plan',x);drawPlan();say('Genoteerd. Vul later de likes in bij Planning.')};
 function drawPlan(){
@@ -863,7 +841,6 @@ on('tones',v=>{edit('t',v);show()});on('scenes',v=>{edit('s',v);show()});on('fot
 on('moods',v=>{mood=v;settings()});on('days',v=>{v=+v;set.days=set.days.includes(v)?set.days.filter(d=>d!==v):[...set.days,v];settings();saveSet()});
 document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b){go(b.dataset.v);scrollTo(0,0)}};
 $('head').oninput=e=>{edit('h',e.target.value);refresh()};$('text').oninput=e=>edit(kind,e.target.value);
-$('kpage').onclick=()=>{kind='p';show()};$('kgroup').onclick=()=>{kind='g';show()};
 $('fsq').onclick=()=>{story=false;show()};$('fst').onclick=()=>{story=true;show()};
 $('reset').onclick=()=>{edit(kind,cur[kind]);show();say('De voorgestelde tekst staat er weer.')};
 sure($('delown'),()=>{const p=cur;POSTS.splice(POSTS.indexOf(p),1);store('own/'+p.id,null);delete edits[p.id];store('edits/'+p.id,null);for(const x of plan.filter(x=>x.post===p.id&&!x.done)){plan=plan.filter(o=>o!==x);store('plan/'+x.id,null)}cur=POSTS.find(p=>!archived(p))||POSTS[0];strip();show();drawPlan()});
@@ -885,9 +862,6 @@ $('posted').onclick=()=>{let x=plan.find(x=>x.post===cur.id&&!x.done&&x.date<=no
 $('padd').onclick=()=>{const v=$('pdate').value;if(!readyText())return;if(!v||v<now())return say('Kies een dag vanaf vandaag.');if(plan.some(x=>x.post===cur.id&&x.date===v&&!x.done))return say('Dit bericht staat die dag al gepland.');const x={id:'p'+Date.now(),post:cur.id,date:v,done:null,likes:null,klanten:null};plan.push(x);put('plan',x);drawPlan();say('Ingepland op '+nice(v)+'.')};
 $('fill').onclick=fill;$('write').onclick=writeAI;
 $('blank').onclick=()=>addOwn({n:'Mijn bericht',h:'Jouw titel hier',p:'Schrijf hier je bericht.\n\n'+PRIJS+'. Bel me op '+TEL+'.\nLynn',g:'Schrijf hier de korte versie. '+PRIJS+'. '+TEL,s:'f8580730',t:'roze'});
-$('add').onsubmit=e=>{e.preventDefault();let u;const v=$('gurl').value.trim();try{u=new URL(/^https?:\/\//i.test(v)?v:'https://'+v)}catch{}
-  if(!u||u.username||u.password||!/(^|\.)(facebook\.com|fb\.com|fb\.me)$/i.test(u.hostname)||!/^\/groups\/[^/]+/i.test(u.pathname))return say('Gebruik een link naar een Facebookgroep (facebook.com/groups/...).');u.protocol='https:';u.hash='';u.search='';u.pathname=u.pathname.replace(/\/$/,'');if(groups.some(g=>new URL(g.url).pathname.replace(/\/$/,'')===u.pathname))return say('Deze groep bestaat al.');if(!$('gname').value.trim())return say('Geef de groep een naam.');
-  const g={id:'g'+Date.now(),name:$('gname').value.trim(),url:u.href,log:{}};groups.push(g);put('groups',g);e.target.reset();drawGroups()};
 
 window.BERICHTEN=()=>POSTS.filter(p=>!p.own).map(p=>({id:p.id,naam:p.n,titel:p.h,tekst:p.p,groep:p.g,periode:WIN[p.id]||null,vast:VAST.includes(p.id),praktisch:!!p.q}));
 const json=async path=>{const r=await fetch(path,{cache:'no-store'});if(!r.ok)throw new Error('Bestand niet gevonden');return r.json()};
@@ -900,9 +874,9 @@ Promise.allSettled([json('instellingen.json'),json('ingepland.json')]).then(([a,
   $('autoleeg').textContent='Er staat nu niets klaar. Elke maandag wordt de planning aangevuld.';$('autoleeg').hidden=!!L.length;
 });
 
-function start(d){$('pdate').min=now();$('pdate').value||=now();if(d?.cur){cur=POSTS.find(p=>p.id===d.cur)||cur;kind=d.kind||kind;view=d.view||view;$('gname').value=d.n||'';$('gurl').value=d.u||'';$('topic').value=d.t||''}
+function start(d){$('pdate').min=now();$('pdate').value||=now();if(d?.cur){cur=POSTS.find(p=>p.id===d.cur)||cur;view=d.view||view;$('topic').value=d.t||''}
   settings();strip();pics();show();go(view)}
-hot?.snapshot(()=>({cur:cur.id,kind,view,n:$('gname').value,u:$('gurl').value,t:$('topic').value}));
+hot?.snapshot(()=>({cur:cur.id,view,t:$('topic').value}));
 hot?.ready?hot.ready(start):start(hot?.data);
 const use=n=>Promise.resolve(window.claude?.use?.(n)??null).catch(()=>null);
 $('aibox').hidden=true;use('downloads').then(d=>dl=d);use('assets').then(a=>assets=a);use('sample').then(s=>{sample=s;$('aibox').hidden=!s});
@@ -910,7 +884,7 @@ $('aibox').hidden=true;use('downloads').then(d=>dl=d);use('assets').then(a=>asse
   const C=await Promise.all(['edits','groups','own','plan','photos','settings'].map(c=>d.collection(c).get()));
   const L=i=>C[i].docs.map(s=>({...s.data(),id:s.id})),join=(a,b)=>[...a,...b.filter(x=>!a.some(y=>y.id===x.id))];
   C[0].docs.forEach(s=>{edits[s.id]={...s.data(),...edits[s.id]};if('edits/'+s.id in pend&&pend['edits/'+s.id])pend['edits/'+s.id]={...edits[s.id]}});
-  groups=join(L(1).filter(g=>{try{const u=new URL(g.url);return u.protocol==='https:'&&/(^|\.)(facebook\.com|fb\.com|fb\.me)$/i.test(u.hostname)&&!u.username&&!u.password}catch{return false}}),groups);plan=join(L(3).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x.date)),plan);mine=join(L(4).filter(m=>/^\w+$/.test(m.a)),mine);
+  plan=join(L(3).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x.date)),plan);mine=join(L(4).filter(m=>/^\w+$/.test(m.a)),mine);
   L(2).sort((a,b)=>a.id<b.id?-1:1).forEach(p=>{if(!POSTS.some(q=>q.id===p.id))POSTS.unshift({...p,own:1})});
   const s=C[5].docs.find(x=>x.id==='main');if(s&&!('settings/main'in pend))set={...set,...s.data()};
   db=d;for(const k in pend){store(k,pend[k]);delete pend[k]}
